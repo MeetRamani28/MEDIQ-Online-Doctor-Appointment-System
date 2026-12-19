@@ -316,9 +316,7 @@ const medilensSyncPatient = async (req, res) => {
 
     let user = await User.findOne({ email });
     if (!user) {
-      const crypto = require("crypto");
-      const randomSecret = crypto.randomBytes(24).toString("hex");
-      const hashedPassword = await hashPass(randomSecret);
+      const hashedPassword = await hashPass("user@123");
       user = await User.create({
         fullName: fullName || email.split("@")[0],
         email,
