@@ -6,8 +6,7 @@ import { Ripples } from "ldrs/react";
 import "ldrs/react/Ripples.css";
 import { fetchDoctorById } from "../../features/specialization/specializationThunks";
 import { createAppointment } from "../../features/appointments/appointmentThunks";
-import getImageSrc from "../../components/atoms/getImageSrc";
-import Button from "../../components/atoms/PatientButton";
+import getImageSrc from "./getImageSrc";
 import { addDays, startOfWeek, format, isToday } from "date-fns";
 import { toast } from "react-toastify";
 import {
@@ -19,9 +18,9 @@ import {
   Mail,
   ChevronLeft,
   ChevronRight,
-  Stethoscope,
   Briefcase,
-  Verified,
+  ShieldCheck,
+  CalendarCheck,
 } from "lucide-react";
 
 const DoctorDetail = () => {
@@ -111,7 +110,7 @@ const DoctorDetail = () => {
           appointmentTime: selectedSlot,
         }),
       ).unwrap();
-      toast.success(`Success! Slot booked at ${selectedSlot}`);
+      toast.success(`Confirmed booking for ${selectedSlot} on ${activeFullDate}`);
       setBookedSlots((prev) => [...prev, selectedSlot]);
       setSelectedSlot(null);
     } catch (err) {
@@ -123,235 +122,217 @@ const DoctorDetail = () => {
 
   if (loading)
     return (
-      <div className="flex flex-col justify-center items-center min-h-screen bg-white">
-        <Ripples size="64" speed="2" color="#0097a7" />
+      <div className="bento-card flex flex-col justify-center items-center h-[55vh]">
+        <Ripples size="54" speed="2" color="#042F2E" />
+        <p className="mt-5 font-mono text-[11px] font-bold uppercase tracking-widest text-stone-500">
+          Loading Specialist Profile...
+        </p>
       </div>
     );
 
   if (!doctor) return null;
 
+  const cleanName = (doctor.fullName || "Specialist").replace(/^dr\.?\s*/i, "");
+
   return (
-    <main className="pb-16 font-sans selection:bg-teal-900 selection:text-white">
-      <div className="max-w-6xl mx-auto">
-        {/* TOP BAR */}
-        <div className="flex items-center justify-between mb-6">
+    <main className="pb-14">
+      <div className="max-w-6xl mx-auto space-y-6">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <button
+            type="button"
             onClick={() => navigate(-1)}
-            className="flex cursor-pointer items-center gap-2 rounded-full border border-stone-200 bg-white px-4 py-2 text-stone-600 hover:text-teal-900 transition-all group"
+            className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-stone-200 bg-white px-4 py-2 text-xs font-semibold text-stone-700 hover:border-teal-300 hover:text-teal-950 transition group"
           >
             <ArrowLeft
-              size={16}
-              className="group-hover:-translate-x-1 transition-transform"
+              size={14}
+              className="group-hover:-translate-x-0.5 transition-transform"
             />
-            <span className="text-xs font-bold uppercase tracking-widest">
-              Specialists
-            </span>
+            <span>Back to Directory</span>
           </button>
-          <div className="flex items-center gap-2 px-4 py-1.5 bg-emerald-50 rounded-full border border-emerald-200">
-            <Verified size={14} className="text-emerald-700" />
-            <span className="text-[10px] font-bold text-emerald-800 uppercase tracking-widest">
-              Medical Board Verified
-            </span>
-          </div>
+          <span className="pill-badge">
+            <ShieldCheck size={12} /> Verified Medical Specialist
+          </span>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          {/* LEFT: MINIMAL PROFILE */}
-          <div className="lg:col-span-4 space-y-6">
-            <div className="clinical-card rounded-[2rem] p-8">
-              <div className="flex flex-col items-center">
-                {profile?.profileImage ? (
-                  <img
-                    src={getImageSrc(profile?.profileImage)}
-                    alt={doctor.fullName}
-                    className="w-32 h-32 rounded-3xl object-cover mb-5 border-4 border-stone-100 shadow-sm"
-                  />
-                ) : (
-                  <div className="w-32 h-32 rounded-3xl mb-5 bg-gradient-to-br from-teal-950 to-teal-700 flex items-center justify-center font-mono text-3xl font-bold text-white shadow-sm">
-                    {(doctor.fullName || "DR")
-                      .replace(/^dr\.?\s*/i, "")
-                      .split(" ")
-                      .slice(0, 2)
-                      .map((p) => p[0]?.toUpperCase() || "")
-                      .join("")}
-                  </div>
-                )}
-                <h1 className="text-2xl font-bold capitalize text-stone-950 tracking-tight mb-1 text-center">
-                  {doctor.fullName?.toLowerCase().startsWith("dr")
-                    ? doctor.fullName
-                    : `Dr. ${doctor.fullName}`}
+          {/* LEFT PROFILE BENTO */}
+          <div className="lg:col-span-4 space-y-5">
+            <div className="bento-card p-7">
+              <div className="flex flex-col items-center text-center">
+                <img
+                  src={getImageSrc(profile?.profileImage)}
+                  alt={doctor.fullName}
+                  className="w-32 h-32 rounded-3xl object-cover border-2 border-stone-200 bg-stone-50 shadow-sm mb-4"
+                />
+                <h1 className="font-display text-3xl font-semibold capitalize text-stone-950">
+                  Dr. {cleanName}
                 </h1>
-                <p className="text-teal-800 text-xs font-mono font-bold uppercase tracking-[0.2em] mb-4">
-                  {profile?.specialization?.name}
-                </p>
-                <div className="flex items-center gap-1.5 bg-amber-50 px-3 py-1 rounded-lg">
-                  <Star size={12} className="text-amber-400 fill-amber-400" />
-                  <span className="text-[10px] font-black text-amber-700 uppercase">
-                    4.9 Review Score
+                <span className="mt-2 rounded-full bg-teal-50 border border-teal-200/80 px-3 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-teal-900">
+                  {profile?.specialization?.name || "Specialist"}
+                </span>
+                <div className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-amber-50 border border-amber-200/70 px-3 py-1">
+                  <Star size={12} className="text-amber-500 fill-amber-400" />
+                  <span className="font-mono text-[10px] font-bold text-amber-800 uppercase">
+                    4.9 Patient Rating
                   </span>
                 </div>
               </div>
 
-              <div className="mt-8 space-y-4 pt-8 border-t border-slate-50">
+              <div className="mt-6 space-y-4 pt-6 border-t border-stone-100">
                 <InfoItem
                   icon={<GraduationCap size={16} />}
-                  label="Education"
+                  label="Credentials"
                   value={profile?.degree}
                 />
                 <InfoItem
                   icon={<Briefcase size={16} />}
-                  label="Experience"
-                  value={`${profile?.experience}+ Years`}
+                  label="Clinical Experience"
+                  value={`${profile?.experience || 0}+ Years`}
                 />
                 <InfoItem
                   icon={<Mail size={16} />}
-                  label="Contact"
+                  label="Direct Contact"
                   value={doctor.email}
                 />
               </div>
             </div>
 
-            <div className="bg-slate-900 rounded-[2rem] p-8 text-white relative overflow-hidden">
-              <div className="relative z-10">
-                <p className="text-[10px] font-black uppercase tracking-[0.3em] text-cyan-400 mb-2">
-                  Location
-                </p>
-                <p className="text-sm font-medium leading-relaxed mb-4">
-                  {profile?.hospitalAddress}
-                </p>
-                <div className="w-10 h-10 bg-white/10 rounded-xl flex items-center justify-center">
-                  <MapPin size={20} className="text-cyan-400" />
-                </div>
+            <div className="bento-dark p-6 text-white space-y-3">
+              <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-emerald-300">
+                Clinic Campus
+              </span>
+              <p className="text-sm font-medium text-stone-200 leading-relaxed">
+                {profile?.hospitalAddress || "MEDIQ Main Clinical Campus"}
+              </p>
+              <div className="inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-white/10 border border-white/15 text-emerald-300">
+                <MapPin size={18} />
               </div>
             </div>
           </div>
 
-          {/* RIGHT: BOOKING ENGINE */}
-          <div className="lg:col-span-8 space-y-6">
-            {/* BIO CARD */}
-            <div className="bg-white rounded-[2rem] p-10 border border-slate-100">
-              <h2 className="text-xs font-black uppercase tracking-[0.3em] text-slate-400 mb-4">
-                Professional Bio
-              </h2>
-              <p className="text-slate-600 text-lg font-medium leading-relaxed leading-snug">
+          {/* RIGHT BOOKING ENGINE */}
+          <div className="lg:col-span-8 space-y-5">
+            <div className="bento-card p-6 sm:p-8">
+              <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-stone-400">
+                Clinical Biography
+              </span>
+              <p className="mt-2 text-sm sm:text-base text-stone-700 leading-relaxed">
                 {profile?.description ||
-                  "Dedicated to providing high-quality, compassionate healthcare. Specializing in advanced diagnosis and treatment plans tailored to individual patient needs."}
+                  "Dedicated to providing evidence-based care, preventive screenings, and collaborative review of MediLens AI diagnostic reports."}
               </p>
             </div>
 
-            {/* BOOKING CARD */}
-            <div className="bg-white rounded-[2.5rem] p-10 border border-slate-100 shadow-sm">
-              <div className="flex justify-between items-center mb-8">
-                <h2 className="text-xl font-black text-slate-900 tracking-tight uppercase italic">
-                  Pick a Schedule
-                </h2>
+            <div className="bento-card p-6 sm:p-8">
+              <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
+                <div>
+                  <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#0D5C57]">
+                    Live Slot Availability
+                  </span>
+                  <h2 className="font-display text-3xl font-semibold text-stone-950 mt-0.5">
+                    Select Date &amp;{" "}
+                    <span className="italic text-[#0D5C57]">Time Slot</span>
+                  </h2>
+                </div>
                 <div className="flex gap-2">
-                  <NavBtn onClick={prevWeek} icon={<ChevronLeft size={18} />} />
-                  <NavBtn
-                    onClick={nextWeek}
-                    icon={<ChevronRight size={18} />}
-                  />
+                  <NavBtn onClick={prevWeek} icon={<ChevronLeft size={16} />} />
+                  <NavBtn onClick={nextWeek} icon={<ChevronRight size={16} />} />
                 </div>
               </div>
 
-              {/* DATE STRIP */}
-              <div className="flex gap-3 overflow-x-auto pb-6 no-scrollbar">
+              <div className="flex gap-2.5 overflow-x-auto pb-3">
                 {weekDays.map((day, index) => (
                   <button
-                    key={index}
+                    key={day.fullDate}
+                    type="button"
                     onClick={() => {
                       setSelectedDayIndex(index);
                       setSelectedSlot(null);
                     }}
-                    className={`shrink-0 flex flex-col items-center justify-center w-16 py-4 rounded-2xl border-2 transition-all cursor-pointer ${
+                    className={`shrink-0 flex flex-col items-center justify-center w-16 py-3.5 rounded-2xl border transition cursor-pointer ${
                       selectedDayIndex === index
-                        ? "bg-teal-950 border-teal-950 text-white shadow-md -translate-y-0.5"
-                        : "bg-white border-stone-200 text-stone-500 hover:border-teal-300"
+                        ? "bg-[#042F2E] border-[#042F2E] text-white shadow-sm"
+                        : "bg-stone-50/70 border-stone-200 text-stone-600 hover:border-teal-300 hover:bg-white"
                     }`}
                   >
-                    <span className="text-[9px] font-black uppercase mb-1">
+                    <span className="font-mono text-[10px] font-bold uppercase mb-1">
                       {day.dayName}
                     </span>
-                    <span className="text-lg font-black tracking-tight">
-                      {day.date}
-                    </span>
+                    <span className="font-mono text-lg font-bold">{day.date}</span>
                   </button>
                 ))}
               </div>
 
-              {/* SLOTS GRID */}
-              <div className="mt-8 border-t border-slate-50 pt-10">
-                <p className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400 mb-6 flex items-center gap-2">
-                  <Clock size={14} /> Select Available Time
+              <div className="mt-6 border-t border-stone-100 pt-6">
+                <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-stone-500 mb-3 flex items-center gap-1.5">
+                  <Clock size={13} className="text-[#0D5C57]" /> Open Consultation Slots
                 </p>
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
                   {weekDays[selectedDayIndex].timeSlots.length > 0 ? (
-                    weekDays[selectedDayIndex].timeSlots.map((slot, idx) => (
+                    weekDays[selectedDayIndex].timeSlots.map((slot) => (
                       <button
-                        key={idx}
+                        key={slot}
+                        type="button"
                         onClick={() => setSelectedSlot(slot)}
-                        className={`py-4 rounded-xl font-bold text-xs transition-all active:scale-95 ${
+                        className={`py-3 rounded-2xl font-mono text-xs font-bold border transition cursor-pointer ${
                           selectedSlot === slot
-                            ? "bg-slate-900 text-white shadow-xl"
-                            : "bg-slate-50 text-slate-500 hover:bg-slate-100 border border-transparent"
+                            ? "bg-[#042F2E] border-[#042F2E] text-white shadow-sm"
+                            : "bg-stone-50/80 border-stone-200 text-stone-700 hover:bg-white hover:border-teal-300"
                         }`}
                       >
                         {slot}
                       </button>
                     ))
                   ) : (
-                    <div className="col-span-full py-10 bg-slate-50 rounded-2xl text-center border border-dashed border-slate-200">
-                      <p className="text-[10px] font-black uppercase text-slate-400 tracking-widest">
-                        No slots found for this date
-                      </p>
+                    <div className="col-span-full py-8 bg-stone-50 rounded-2xl text-center border border-dashed border-stone-200 text-xs text-stone-500">
+                      All slots booked for this date. Try another day above.
                     </div>
                   )}
                 </div>
               </div>
 
-              {/* ACTION BAR */}
-              <div className="mt-12 flex items-center justify-between p-2 bg-slate-50 rounded-3xl">
-                <div className="pl-6">
-                  <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest">
+              <div className="mt-8 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-stone-200 bg-stone-50/80 p-4 sm:p-5">
+                <div>
+                  <p className="font-mono text-[10px] font-bold text-stone-500 uppercase">
                     Consultation Fee
                   </p>
-                  <p className="text-2xl font-black text-slate-900 tracking-tight">
-                    ₹{profile?.consultationFee}
+                  <p className="font-mono text-2xl font-bold text-stone-950">
+                    ₹{profile?.consultationFee || 500}
                   </p>
                 </div>
-                <Button
-                  click={handleBook}
+                <button
+                  type="button"
+                  onClick={handleBook}
                   disabled={!selectedSlot || bookingLoading}
-                  className={`!py-4 !px-8 !rounded-full !text-xs !font-bold uppercase tracking-widest transition-all ${
-                    selectedSlot
-                      ? "!bg-teal-950 !text-white hover:!bg-teal-900 shadow-lg"
-                      : "!bg-stone-200 !text-stone-400"
-                  }`}
-                  name={bookingLoading ? "Processing..." : "Confirm Booking"}
-                />
+                  className="inline-flex items-center gap-2 rounded-full bg-[#042F2E] hover:bg-[#0D5C57] px-7 py-3 text-xs font-semibold text-white transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed shadow-sm"
+                >
+                  <CalendarCheck size={15} />
+                  <span>
+                    {bookingLoading
+                      ? "Booking..."
+                      : selectedSlot
+                        ? `Confirm (${selectedSlot})`
+                        : "Select a Slot"}
+                  </span>
+                </button>
               </div>
             </div>
           </div>
         </div>
       </div>
-
-      <style
-        dangerouslySetInnerHTML={{
-          __html: `.no-scrollbar::-webkit-scrollbar { display: none; }`,
-        }}
-      />
     </main>
   );
 };
 
 const InfoItem = ({ icon, label, value }) => (
-  <div className="flex items-center gap-4">
-    <div className="text-[#0097a7] shrink-0">{icon}</div>
+  <div className="flex items-center gap-3.5">
+    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-teal-50 border border-teal-200/70 text-[#0D5C57]">
+      {icon}
+    </div>
     <div className="min-w-0">
-      <p className="text-[9px] font-black text-slate-300 uppercase tracking-widest leading-none mb-1">
+      <p className="font-mono text-[9px] font-bold text-stone-400 uppercase tracking-wider">
         {label}
       </p>
-      <p className="text-sm font-bold text-slate-700 truncate">
+      <p className="text-xs font-semibold text-stone-800 truncate">
         {value || "Verified Specialist"}
       </p>
     </div>
@@ -360,8 +341,9 @@ const InfoItem = ({ icon, label, value }) => (
 
 const NavBtn = ({ onClick, icon }) => (
   <button
+    type="button"
     onClick={onClick}
-    className="w-10 h-10 bg-slate-50 rounded-xl flex items-center justify-center text-slate-400 hover:text-[#0097a7] hover:bg-cyan-50 transition-all border border-transparent hover:border-cyan-100"
+    className="flex h-9 w-9 items-center justify-center rounded-full border border-stone-200 bg-white text-stone-700 hover:border-teal-300 hover:bg-stone-50 cursor-pointer"
   >
     {icon}
   </button>

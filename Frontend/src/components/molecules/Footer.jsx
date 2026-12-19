@@ -1,61 +1,91 @@
 import { Link } from "react-router-dom";
 import { CiFacebook } from "react-icons/ci";
 import { FaInstagram, FaTwitter } from "react-icons/fa";
+import { Activity, ShieldCheck } from "lucide-react";
 
 const Footer = () => {
   return (
-    <footer className="w-full border-t border-stone-200/80 bg-white/70 backdrop-blur-sm px-6 md:px-12 py-8">
-      <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-8 text-center md:text-left">
-        <div>
-          <h2 className="text-xl font-bold text-stone-950 mb-2">
-            MEDI<span className="text-teal-800">Q</span>
-          </h2>
-          <p className="text-xs text-stone-600 leading-relaxed max-w-xs mx-auto md:mx-0">
-            Specialist discovery, slot scheduling, and digital health record management — built for
-            seamless integration with MediLens AI.
-          </p>
-        </div>
+    <footer className="w-full px-4 sm:px-6 pb-6 mt-8">
+      <div className="bento-dark max-w-7xl mx-auto p-7 sm:p-10 text-white">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
+          <div className="md:col-span-5 space-y-3">
+            <div className="flex items-center gap-2.5">
+              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-emerald-300 border border-white/15">
+                <Activity size={17} />
+              </span>
+              <h2 className="text-xl font-bold tracking-tight text-white">
+                MEDI<span className="text-emerald-300">Q</span>
+              </h2>
+            </div>
+            <p className="text-xs text-stone-300 leading-relaxed max-w-sm">
+              15 clinical departments, 45+ verified specialists, real-time slot scheduling, and
+              seamless report-to-doctor referrals synced with MediLens AI.
+            </p>
+            <div className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/25 bg-emerald-500/10 px-3 py-1 font-mono text-[10px] font-semibold text-emerald-200">
+              <ShieldCheck size={12} /> Verified Medical Network
+            </div>
+          </div>
 
-        <div>
-          <h3 className="font-semibold text-sm text-stone-900 mb-3">Quick Links</h3>
-          <ul className="space-y-1.5 text-xs text-stone-600">
-            <li>
-              <Link to="/patient/home" className="hover:text-teal-800">
-                Overview
-              </Link>
-            </li>
-            <li>
-              <Link to="/patient/services" className="hover:text-teal-800">
-                Specialists Directory
-              </Link>
-            </li>
-            <li>
-              <Link to="/patient/appointments" className="hover:text-teal-800">
-                My Appointments
-              </Link>
-            </li>
-            <li>
-              <Link to="/patient/contact" className="hover:text-teal-800">
-                Support
-              </Link>
-            </li>
-          </ul>
-        </div>
+          <div className="md:col-span-4">
+            <h3 className="font-mono text-[11px] font-bold uppercase tracking-widest text-emerald-300 mb-3">
+              Navigation
+            </h3>
+            <ul className="grid grid-cols-2 gap-2 text-xs text-stone-300">
+              <li>
+                <Link to="/patient/home" className="hover:text-white transition">
+                  Overview
+                </Link>
+              </li>
+              <li>
+                <Link to="/patient/services" className="hover:text-white transition">
+                  Specialists
+                </Link>
+              </li>
+              <li>
+                <Link to="/patient/appointments" className="hover:text-white transition">
+                  My Appointments
+                </Link>
+              </li>
+              <li>
+                <Link to="/patient/blogs" className="hover:text-white transition">
+                  Health Insights
+                </Link>
+              </li>
+              <li>
+                <Link to="/patient/about" className="hover:text-white transition">
+                  About MEDIQ
+                </Link>
+              </li>
+              <li>
+                <Link to="/patient/contact" className="hover:text-white transition">
+                  Support Desk
+                </Link>
+              </li>
+            </ul>
+          </div>
 
-        <div>
-          <h3 className="font-semibold text-sm text-stone-900 mb-3">Connect</h3>
-          <div className="flex justify-center md:justify-start gap-4 text-xl text-stone-600">
-            <CiFacebook className="cursor-pointer hover:text-teal-800" />
-            <FaInstagram className="cursor-pointer hover:text-teal-800" />
-            <FaTwitter className="cursor-pointer hover:text-teal-800" />
+          <div className="md:col-span-3 md:text-right">
+            <h3 className="font-mono text-[11px] font-bold uppercase tracking-widest text-emerald-300 mb-3">
+              Channels
+            </h3>
+            <div className="flex md:justify-end gap-3 text-lg text-stone-300">
+              <span className="flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-white/5 hover:bg-white/15 cursor-pointer transition">
+                <CiFacebook />
+              </span>
+              <span className="flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-white/5 hover:bg-white/15 cursor-pointer transition">
+                <FaInstagram />
+              </span>
+              <span className="flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-white/5 hover:bg-white/15 cursor-pointer transition">
+                <FaTwitter />
+              </span>
+            </div>
           </div>
         </div>
-      </div>
 
-      <div className="max-w-7xl mx-auto border-t border-stone-200/80 mt-6 pt-4 text-center text-xs text-stone-500">
-        © {new Date().getFullYear()}{" "}
-        <span className="text-teal-900 font-semibold">MEDIQ</span> Clinical Network. All Rights
-        Reserved.
+        <div className="border-t border-white/10 mt-7 pt-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-stone-400">
+          <p>© {new Date().getFullYear()} MEDIQ Clinical Care Network. All rights reserved.</p>
+          <p className="font-mono text-emerald-200/80">Integrated with MediLens AI</p>
+        </div>
       </div>
     </footer>
   );

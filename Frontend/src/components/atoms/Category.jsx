@@ -9,7 +9,6 @@ import Specialization from "./Specialization";
 const Category = () => {
   const dispatch = useDispatch();
   const { list } = useSelector((state) => state.specialization);
-
   const [active, setActive] = useState("All");
 
   useEffect(() => {
@@ -23,60 +22,31 @@ const Category = () => {
   };
 
   return (
-    <div className="w-full">
-      {/* Label (Optional but looks premium) */}
-      <div className="flex items-center justify-between mb-4">
-        <span className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">
-          Filter by Specialization
+    <div className="w-full space-y-3">
+      <div className="flex items-center justify-between">
+        <span className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-stone-500">
+          Filter by Clinical Department
         </span>
-        <div className="h-px flex-grow bg-slate-100 ml-4 hidden md:block"></div>
+        <div className="h-px flex-grow bg-stone-200/70 ml-4 hidden sm:block" />
       </div>
 
-      {/* Horizontal Scrollable Container */}
-      <div className="flex flex-nowrap items-center gap-3 overflow-x-auto pb-4 scrollbar-hide no-scrollbar -mx-2 px-2">
-        {/* "All" Pillar */}
-        <div className="shrink-0">
-          <Specialization
-            name="All"
-            isActive={active === "All"}
-            onClick={handleSelect}
-            // Passing extra styling if your Specialization component supports it
-            className="!rounded-2xl !px-8 !py-3 !font-bold !text-sm transition-all"
-          />
-        </div>
-
-        {/* Dynamic List with Divider logic if needed */}
+      <div className="flex flex-wrap items-center gap-2">
+        <Specialization
+          name="All"
+          isActive={active === "All"}
+          onClick={handleSelect}
+        />
         {list
           .filter((s) => s.isActive)
           .map((spec) => (
-            <div key={spec._id} className="shrink-0">
-              <Specialization
-                name={spec.name}
-                isActive={active === spec.name}
-                onClick={handleSelect}
-                className="!rounded-2xl !px-8 !py-3 !font-bold !text-sm transition-all"
-              />
-            </div>
+            <Specialization
+              key={spec._id}
+              name={spec.name}
+              isActive={active === spec.name}
+              onClick={handleSelect}
+            />
           ))}
       </div>
-
-      {/* Subtle Bottom Border for Section Definition */}
-      <div className="w-full h-px bg-slate-50 mt-2"></div>
-
-      {/* Inline Style for hiding scrollbars while keeping functionality */}
-      <style
-        dangerouslySetInnerHTML={{
-          __html: `
-        .no-scrollbar::-webkit-scrollbar {
-          display: none;
-        }
-        .no-scrollbar {
-          -ms-overflow-style: none;
-          scrollbar-width: none;
-        }
-      `,
-        }}
-      />
     </div>
   );
 };

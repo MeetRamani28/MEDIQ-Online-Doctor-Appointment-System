@@ -50,7 +50,7 @@ const Home = () => {
             </h1>
 
             <p className="max-w-xl text-sm leading-relaxed text-stone-600 sm:text-base">
-              Skip waiting rooms and long queues. Discover verified medical specialists across 10+
+              Skip waiting rooms and long queues. Discover verified medical specialists across 15
               clinical departments, select real-time slots, and manage your digital consultation
               records effortlessly.
             </p>
@@ -75,24 +75,24 @@ const Home = () => {
             </div>
           </div>
 
-          <div className="mt-8 grid grid-cols-3 gap-3 border-t border-stone-100 pt-6">
+          <div className="mt-8 grid grid-cols-3 gap-3 border-t border-stone-200/80 pt-6">
             <div>
-              <p className="font-mono text-2xl font-bold text-stone-950">20+</p>
+              <p className="font-mono text-2xl font-bold text-stone-950">45+</p>
               <p className="text-xs text-stone-500">Verified Specialists</p>
             </div>
             <div>
-              <p className="font-mono text-2xl font-bold text-teal-800">10</p>
+              <p className="font-mono text-2xl font-bold text-teal-800">15</p>
               <p className="text-xs text-stone-500">Clinical Departments</p>
             </div>
             <div>
-              <p className="font-mono text-2xl font-bold text-emerald-700">99.9%</p>
-              <p className="text-xs text-stone-500">Booking Uptime</p>
+              <p className="font-mono text-2xl font-bold text-emerald-700">Live</p>
+              <p className="text-xs text-stone-500">Slot Conflict Guard</p>
             </div>
           </div>
         </div>
 
         {/* Right Spatial Card */}
-        <div className="clinical-card flex flex-col justify-between rounded-[2rem] bg-gradient-to-br from-teal-950 via-[#0d4d48] to-stone-950 p-5 text-white lg:col-span-5">
+        <div className="bento-dark flex flex-col justify-between p-5 text-white lg:col-span-5">
           <div className="relative h-72 overflow-hidden rounded-2xl border border-white/15 sm:h-80">
             <img
               src={bg}

@@ -228,10 +228,10 @@ const AuthPage = () => {
               </div>
               <div>
                 <h4 className="text-sm font-bold text-white">
-                  20+ Verified Specialists
+                  45+ Verified Specialists
                 </h4>
                 <p className="text-xs text-teal-200/80">
-                  Across 10 clinical departments including Cardiology &amp; Endocrinology
+                  Across 15 clinical departments including Cardiology, Endocrinology &amp; Neurology
                 </p>
               </div>
             </div>
