@@ -1,5 +1,19 @@
 @import "tailwindcss";
 
+@theme {
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-serif: "Instrument Serif", Georgia, Cambria, "Times New Roman", serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  body {
+    font-family: var(--font-sans);
+    background-color: #f6f6f2;
+    color: #18181b;
+  }
+}
+
 ::-webkit-scrollbar {
   width: 0px;
   height: 0px;
@@ -7,18 +21,45 @@
 
 * {
   scrollbar-width: none;
-}
-
-* {
   -ms-overflow-style: none;
 }
 
+.editorial-serif {
+  font-family: var(--font-serif);
+}
+
+.clinical-canvas {
+  background-color: #f6f6f2;
+  background-image:
+    radial-gradient(ellipse 68% 36% at 50% -4%, rgba(13, 92, 87, 0.08), transparent 68%),
+    radial-gradient(#d6d3cd 0.75px, transparent 0.75px);
+  background-size: 100% 100%, 24px 24px;
+}
+
+.clinical-card {
+  background-color: rgba(255, 255, 255, 0.92);
+  border: 1px solid #e4e4dc;
+  box-shadow:
+    0 1px 2px rgba(24, 24, 27, 0.03),
+    0 8px 24px -12px rgba(13, 92, 87, 0.08);
+  backdrop-filter: blur(12px);
+}
+
+.glass-pill-dock {
+  background-color: rgba(255, 255, 255, 0.86);
+  border: 1px solid rgba(220, 220, 212, 0.9);
+  box-shadow:
+    0 4px 20px -4px rgba(15, 23, 42, 0.08),
+    0 1px 2px rgba(15, 23, 42, 0.04);
+  backdrop-filter: blur(16px);
+}
+
 .input {
-  @apply w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500;
+  @apply w-full px-4 py-2.5 border border-stone-300 bg-white rounded-2xl focus:outline-none focus:border-teal-800 focus:ring-2 focus:ring-teal-800/15;
 }
 
 .btn-primary {
-  @apply w-full bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700 transition;
+  @apply w-full bg-teal-950 text-white py-2.5 rounded-full font-semibold hover:bg-teal-900 transition;
 }
 
 @keyframes fadeInSlow {
@@ -33,5 +74,5 @@
 }
 
 .animate-fadeInSlow {
-  animation: fadeInSlow 1.2s ease-out;
+  animation: fadeInSlow 0.9s ease-out;
 }

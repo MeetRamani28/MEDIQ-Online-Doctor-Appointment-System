@@ -95,9 +95,9 @@ const MyAppointments = () => {
 
   if (loading) {
     return (
-      <div className="flex flex-col justify-center items-center min-h-screen bg-white">
-        <Ripples size="60" speed="2" color="#0097a7" />
-        <p className="mt-6 text-[10px] font-bold uppercase tracking-[0.3em] text-slate-400">
+      <div className="clinical-card flex flex-col justify-center items-center h-80 rounded-3xl">
+        <Ripples size="60" speed="2" color="#0D5C57" />
+        <p className="mt-6 text-[10px] font-bold uppercase tracking-[0.3em] text-stone-400">
           Loading Records
         </p>
       </div>
@@ -110,17 +110,22 @@ const MyAppointments = () => {
   };
 
   return (
-    <section className="min-h-screen bg-white pt-[16vh] pb-32 selection:bg-[#0097a7] selection:text-white">
-      <div className="max-w-4xl mx-auto px-6">
+    <section className="pb-16 selection:bg-teal-900 selection:text-white">
+      <div className="clinical-card rounded-[2rem] p-6 sm:p-10 max-w-5xl mx-auto">
         {/* --- HEADER --- */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between mb-16 border-b border-slate-100 pb-10">
+        <div className="flex flex-col md:flex-row md:items-center justify-between mb-10 border-b border-stone-200/80 pb-8">
           <div>
-            <h1 className="text-4xl font-bold text-slate-900 tracking-tight">
+            <span className="inline-flex items-center rounded-full bg-teal-50 border border-teal-200 px-3 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-teal-900">
+              Schedule Timeline
+            </span>
+            <h1 className="mt-2 text-3xl sm:text-4xl font-bold text-stone-950 tracking-tight">
               Medical{" "}
-              <span className="text-slate-400 font-medium">Timeline</span>
+              <span className="editorial-serif font-normal italic text-teal-900">
+                Appointments
+              </span>
             </h1>
-            <p className="text-slate-400 text-sm mt-1">
-              Manage your professional medical engagements.
+            <p className="text-stone-500 text-sm mt-1">
+              Manage your scheduled, completed, and cancelled consultations.
             </p>
           </div>
           <div className="mt-6 md:mt-0 flex items-center gap-8">

@@ -1,102 +1,110 @@
+import { useState } from "react";
 import getImageSrc from "./getImageSrc";
 import {
-  Star,
-  CheckCircle2,
   ArrowUpRight,
-  GraduationCap,
+  CheckCircle2,
   Clock,
+  GraduationCap,
   ShieldCheck,
+  Star,
 } from "lucide-react";
 
 const DoctorCard = ({ doctor, navigate }) => {
   const profile = doctor.doctorProfile || {};
+  const [imgFailed, setImgFailed] = useState(false);
+  const rawImg = getImageSrc(profile.profileImage);
+  const initials = (doctor.fullName || "DR")
+    .replace(/^dr\.?\s*/i, "")
+    .split(" ")
+    .slice(0, 2)
+    .map((p) => p[0]?.toUpperCase() || "")
+    .join("");
 
   return (
-    <div className="relative group bg-gradient-to-b from-white to-[#f0f9fa] rounded-[2.5rem] border border-cyan-100/50 p-6 flex flex-col justify-between transition-all duration-500 hover:shadow-[0_30px_60px_rgba(0,151,167,0.15)] hover:-translate-y-2 overflow-hidden">
-      {/* Background Decor Golas - Modern UI touch */}
-      <div className="absolute -top-10 -right-10 w-32 h-32 bg-cyan-100/30 rounded-full blur-3xl group-hover:bg-cyan-200/50 transition-colors" />
-
-      {/* Top Section: Badge & Image */}
-      <div className="flex justify-between items-start mb-6 relative z-10">
-        <div className="relative">
-          <div className="absolute inset-0 bg-[#0097a7] rounded-3xl rotate-6 opacity-10 group-hover:rotate-12 transition-transform duration-500" />
-          <img
-            src={getImageSrc(profile.profileImage)}
-            alt={doctor.fullName}
-            className="w-24 h-24 rounded-3xl object-cover border-4 border-white shadow-md relative z-10"
-          />
-          <div className="absolute -bottom-2 -right-2 bg-green-500 text-white p-1.5 rounded-xl shadow-lg border-2 border-white z-20">
-            <CheckCircle2 size={12} fill="currentColor" />
+    <article className="clinical-card group relative flex flex-col justify-between overflow-hidden rounded-3xl p-6 transition-all duration-300 hover:-translate-y-1 hover:border-teal-300 hover:shadow-xl">
+      <div>
+        <div className="mb-5 flex items-start justify-between gap-3">
+          <div className="relative">
+            {profile.profileImage && !imgFailed ? (
+              <img
+                src={rawImg}
+                alt={doctor.fullName}
+                onError={() => setImgFailed(true)}
+                className="h-20 w-20 rounded-2xl border-2 border-stone-200 object-cover shadow-xs"
+              />
+            ) : (
+              <div className="flex h-20 w-20 items-center justify-center rounded-2xl bg-gradient-to-br from-teal-950 to-teal-700 font-mono text-xl font-bold text-white shadow-xs">
+                {initials || "DR"}
+              </div>
+            )}
+            <div className="absolute -bottom-1.5 -right-1.5 rounded-full border-2 border-white bg-emerald-600 p-1 text-white shadow-xs">
+              <CheckCircle2 size={11} />
+            </div>
           </div>
-        </div>
 
-        <div className="flex flex-col items-end gap-2">
-          <div className="flex items-center gap-1 bg-white/80 backdrop-blur-md px-3 py-1.5 rounded-full shadow-sm border border-cyan-100">
-            <Star className="text-amber-400 fill-amber-400" size={12} />
-            <span className="text-[11px] font-black text-slate-700">4.9</span>
-          </div>
-          <div className="flex items-center gap-1 bg-cyan-500/10 px-3 py-1.5 rounded-full border border-cyan-200">
-            <ShieldCheck size={12} className="text-[#0097a7]" />
-            <span className="text-[9px] font-black text-[#0097a7] uppercase tracking-widest">
+          <div className="flex flex-col items-end gap-1.5">
+            <span className="inline-flex items-center gap-1 rounded-full border border-stone-200 bg-stone-50 px-2.5 py-1 text-[11px] font-bold text-stone-700">
+              <Star className="fill-amber-400 text-amber-400" size={11} />
+              4.9
+            </span>
+            <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-800">
+              <ShieldCheck size={11} />
               Verified
             </span>
           </div>
         </div>
-      </div>
 
-      {/* Mid Section: Professional Info */}
-      <div className="space-y-4 relative z-10">
-        <div>
-          <h3 className="text-2xl font-black text-[#0097a7] tracking-tighter leading-tight group-hover:text-[#0097a7] transition-colors">
-            Dr. {doctor.fullName}
-          </h3>
-          <div className="inline-block mt-2 px-3 py-1 bg-cyan-500 text-white text-[10px] font-black uppercase tracking-[0.15em] rounded-lg shadow-sm shadow-cyan-200">
-            {profile.specialization?.name || "Specialist"}
-          </div>
-        </div>
+        <h3 className="text-lg font-bold capitalize tracking-tight text-stone-950">
+          {doctor.fullName?.toLowerCase().startsWith("dr")
+            ? doctor.fullName
+            : `Dr. ${doctor.fullName}`}
+        </h3>
+        <span className="mt-1.5 inline-block rounded-full bg-teal-50 px-3 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-teal-900 border border-teal-200/80">
+          {profile.specialization?.name || "Specialist"}
+        </span>
 
-        {/* Technical Grid with subtle colors */}
-        <div className="grid grid-cols-2 gap-3">
-          <div className="flex items-center gap-2 bg-white/60 backdrop-blur-sm p-3 rounded-2xl border border-cyan-50 shadow-inner">
-            <GraduationCap size={16} className="text-cyan-600" />
-            <span className="text-[11px] font-black text-slate-600 uppercase">
-              {profile.degree || "MBBS"}
+        {profile.description && (
+          <p className="mt-2.5 line-clamp-2 text-xs leading-relaxed text-stone-600">
+            {profile.description}
+          </p>
+        )}
+
+        <div className="mt-4 grid grid-cols-2 gap-2">
+          <div className="flex items-center gap-2 rounded-2xl border border-stone-200/80 bg-stone-50/80 px-3 py-2">
+            <GraduationCap size={14} className="shrink-0 text-teal-800" />
+            <span className="truncate text-[11px] font-semibold text-stone-700">
+              {profile.degree || "MBBS, MD"}
             </span>
           </div>
-          <div className="flex items-center gap-2 bg-white/60 backdrop-blur-sm p-3 rounded-2xl border border-cyan-50 shadow-inner">
-            <Clock size={16} className="text-cyan-600" />
-            <span className="text-[11px] font-black text-slate-600 uppercase">
-              {profile.experience || 0}+ Yrs
+          <div className="flex items-center gap-2 rounded-2xl border border-stone-200/80 bg-stone-50/80 px-3 py-2">
+            <Clock size={14} className="shrink-0 text-teal-800" />
+            <span className="text-[11px] font-semibold text-stone-700">
+              {profile.experience || 0}+ Yrs Exp
             </span>
           </div>
         </div>
       </div>
 
-      {/* Bottom Section: Action & Pricing */}
-      <div className="mt-8 pt-6 border-t border-cyan-100/50 flex items-center justify-between relative z-10">
+      <div className="mt-6 flex items-center justify-between border-t border-stone-100 pt-4">
         <div>
-          <span className="block text-[10px] font-black text-cyan-600 uppercase tracking-[0.2em] mb-0.5">
+          <span className="block font-mono text-[10px] uppercase tracking-wider text-stone-500">
             Consultation Fee
           </span>
-          <p className="text-3xl font-black text-[#0097a7] tracking-tighter flex items-center">
-            <span className="text-lg mr-0.5 text-[#0097a7]">₹</span>
-            {profile.consultationFee || "0"}
+          <p className="font-mono text-2xl font-bold text-stone-950">
+            ₹{profile.consultationFee || "500"}
           </p>
         </div>
 
-        {/* High-End Interactive Button */}
         <button
+          type="button"
           onClick={() => navigate(`/patient/doctors/${doctor._id}`)}
-          className="group/btn relative h-14 w-14 bg-[#0097a7] text-white rounded-2xl flex items-center justify-center transition-all duration-300 hover:bg-[#0097a7] hover:shadow-[0_15px_30px_rgba(0,151,167,0.4)] active:scale-95 overflow-hidden"
+          className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-teal-950 px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-teal-900"
         >
-          <ArrowUpRight
-            size={24}
-            className="relative z-10 transition-transform duration-500 group-hover/btn:translate-x-1 group-hover/btn:-translate-y-1"
-          />
-          <div className="absolute inset-0 bg-gradient-to-tr from-white/20 to-transparent opacity-0 group-hover/btn:opacity-100 transition-opacity" />
+          <span>Book Slot</span>
+          <ArrowUpRight size={14} />
         </button>
       </div>
-    </div>
+    </article>
   );
 };
 

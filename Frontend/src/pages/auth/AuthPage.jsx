@@ -156,12 +156,12 @@ const AuthPage = () => {
   };
 
   const inputClass =
-    "w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm text-slate-800 focus:bg-white focus:border-[#0052CC] focus:ring-4 focus:ring-blue-100 outline-none transition-all placeholder:text-slate-400 font-medium";
+    "w-full bg-stone-50 border border-stone-200 rounded-2xl px-4 py-3 text-sm text-stone-900 focus:bg-white focus:border-teal-800 focus:ring-4 focus:ring-teal-800/10 outline-none transition-all placeholder:text-stone-400 font-medium";
 
   return (
-    <div className="h-screen w-screen overflow-hidden bg-slate-950 flex flex-col lg:flex-row font-sans">
+    <div className="h-screen w-screen overflow-hidden bg-[#F6F6F2] flex flex-col lg:flex-row font-sans">
       {/* LEFT COLUMN: Full Height Hero Banner */}
-      <div className="lg:w-5/12 h-48 lg:h-full bg-gradient-to-br from-[#002D72] via-slate-900 to-[#0052CC] p-6 lg:p-12 flex flex-col justify-between relative border-b lg:border-b-0 lg:border-r border-slate-800/80 overflow-hidden shrink-0">
+      <div className="lg:w-5/12 h-48 lg:h-full bg-gradient-to-br from-[#042F2E] via-[#0d4d48] to-stone-950 p-6 lg:p-12 flex flex-col justify-between relative border-b lg:border-b-0 lg:border-r border-teal-900/50 overflow-hidden shrink-0">
         {/* 3D WebGL Background */}
         <div className="absolute inset-0 z-0 opacity-40 pointer-events-none">
           <ThreeCanvas />
@@ -170,15 +170,15 @@ const AuthPage = () => {
         <div className="relative z-10">
           {/* Brand Logo */}
           <div className="flex items-center gap-3 mb-6 lg:mb-12">
-            <div className="w-10 h-10 lg:w-12 lg:h-12 bg-[#0052CC] rounded-2xl flex items-center justify-center shadow-lg shadow-blue-500/30">
+            <div className="w-10 h-10 lg:w-12 lg:h-12 bg-teal-600 rounded-2xl flex items-center justify-center shadow-lg shadow-teal-950/40">
               <Stethoscope className="w-5 h-5 lg:w-6 lg:h-6 text-white" />
             </div>
             <div>
               <span className="text-xl lg:text-2xl font-black tracking-tight text-white">
-                MEDIQ<span className="text-blue-400">.</span>
+                MEDIQ<span className="text-teal-300">.</span>
               </span>
-              <span className="block text-[10px] text-blue-200 font-bold tracking-widest uppercase">
-                Healthcare System
+              <span className="block text-[10px] text-teal-200 font-bold tracking-widest uppercase">
+                Clinical Network
               </span>
             </div>
           </div>
@@ -190,44 +190,48 @@ const AuthPage = () => {
             transition={{ delay: 0.1 }}
             className="hidden lg:block"
           >
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/15 border border-blue-400/20 text-blue-200 text-xs font-bold mb-4">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-400/15 border border-teal-300/20 text-teal-200 text-xs font-bold mb-4">
               <Sparkles className="w-3.5 h-3.5" />
-              <span>Next-Gen Healthcare Management</span>
+              <span>2026 Clinical Appointment Studio</span>
             </div>
-            <h1 className="text-3xl lg:text-4xl font-black text-white leading-tight mb-4 tracking-tight">
-              Connecting Patients & Doctors Seamlessly.
+            <h1 className="text-3xl lg:text-4xl font-bold text-white leading-tight mb-4 tracking-tight">
+              Specialist Care,{" "}
+              <span className="editorial-serif font-normal italic text-teal-200">
+                Seamlessly Connected.
+              </span>
             </h1>
-            <p className="text-blue-100/80 text-sm leading-relaxed mb-8">
-              Book instant consultations, track digital health records, and access real-time clinical workflows with end-to-end security.
+            <p className="text-teal-100/80 text-sm leading-relaxed mb-8">
+              Book instant consultations, sync MediLens AI report audits, and manage clinical
+              appointments with end-to-end security.
             </p>
           </motion.div>
 
           {/* Metric Cards */}
           <div className="hidden lg:space-y-3 lg:block">
             <div className="p-4 rounded-2xl bg-white/10 border border-white/15 backdrop-blur-md flex items-center gap-4">
-              <div className="w-10 h-10 rounded-xl bg-[#0052CC] flex items-center justify-center text-white">
+              <div className="w-10 h-10 rounded-xl bg-teal-700 flex items-center justify-center text-white">
                 <ShieldCheck className="w-5 h-5" />
               </div>
               <div>
                 <h4 className="text-sm font-bold text-white">
-                  HIPAA & RBAC Compliant
+                  Role-Based Clinical Security
                 </h4>
-                <p className="text-xs text-blue-200/80">
-                  Role-based security for Patient, Doctor & Admin
+                <p className="text-xs text-teal-200/80">
+                  Protected workflows for Patient, Doctor &amp; Admin
                 </p>
               </div>
             </div>
 
             <div className="p-4 rounded-2xl bg-white/10 border border-white/15 backdrop-blur-md flex items-center gap-4">
-              <div className="w-10 h-10 rounded-xl bg-indigo-600 flex items-center justify-center text-white">
+              <div className="w-10 h-10 rounded-xl bg-emerald-700 flex items-center justify-center text-white">
                 <Activity className="w-5 h-5" />
               </div>
               <div>
                 <h4 className="text-sm font-bold text-white">
-                  Real-Time Keep-Alive
+                  20+ Verified Specialists
                 </h4>
-                <p className="text-xs text-blue-200/80">
-                  Zero latency response with automated heartbeat worker
+                <p className="text-xs text-teal-200/80">
+                  Across 10 clinical departments including Cardiology &amp; Endocrinology
                 </p>
               </div>
             </div>
@@ -235,29 +239,29 @@ const AuthPage = () => {
         </div>
 
         {/* Footer Metrics */}
-        <div className="hidden lg:flex items-center justify-between text-xs text-blue-200/80 pt-6 border-t border-white/10 relative z-10">
+        <div className="hidden lg:flex items-center justify-between text-xs text-teal-200/80 pt-6 border-t border-white/10 relative z-10">
           <div className="flex items-center gap-2">
-            <Users className="w-4 h-4 text-blue-300" />
+            <Users className="w-4 h-4 text-teal-300" />
             <span>5,000+ Appointments</span>
           </div>
-          <div className="flex items-center gap-1 text-emerald-400 font-bold">
+          <div className="flex items-center gap-1 text-emerald-300 font-bold">
             <Zap className="w-3.5 h-3.5" /> 99.9% Uptime
           </div>
         </div>
       </div>
 
       {/* RIGHT COLUMN: Full Height Form Container (No Outer Page Scroll) */}
-      <div className="lg:w-7/12 h-full bg-white p-6 lg:p-12 flex flex-col justify-between overflow-hidden">
+      <div className="lg:w-7/12 h-full bg-[#F9F9F6] p-6 lg:p-12 flex flex-col justify-between overflow-hidden">
         {/* Header Mode Switcher */}
         <div className="flex items-center justify-between mb-4 lg:mb-6 shrink-0">
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={() => setMode("login")}
-              className={`px-5 py-2.5 rounded-xl text-sm font-bold transition-all ${
+              className={`px-5 py-2 rounded-full text-xs font-bold transition-all ${
                 mode === "login"
-                  ? "bg-[#0052CC] text-white shadow-md shadow-blue-500/20"
-                  : "text-slate-500 hover:text-slate-900"
+                  ? "bg-teal-950 text-white shadow-sm"
+                  : "text-stone-500 hover:text-stone-900"
               }`}
             >
               Sign In
@@ -265,10 +269,10 @@ const AuthPage = () => {
             <button
               type="button"
               onClick={() => setMode("register")}
-              className={`px-5 py-2.5 rounded-xl text-sm font-bold transition-all ${
+              className={`px-5 py-2 rounded-full text-xs font-bold transition-all ${
                 mode === "register"
-                  ? "bg-[#0052CC] text-white shadow-md shadow-blue-500/20"
-                  : "text-slate-500 hover:text-slate-900"
+                  ? "bg-teal-950 text-white shadow-sm"
+                  : "text-stone-500 hover:text-stone-900"
               }`}
             >
               Create Account
@@ -278,12 +282,12 @@ const AuthPage = () => {
 
         {/* Title */}
         <div className="mb-4 shrink-0">
-          <h2 className="text-2xl lg:text-3xl font-black text-slate-900 tracking-tight">
+          <h2 className="text-2xl lg:text-3xl font-bold text-stone-950 tracking-tight">
             {mode === "login"
               ? "Welcome Back to MEDIQ"
-              : "Join the MEDIQ Health Network"}
+              : "Join the MEDIQ Clinical Network"}
           </h2>
-          <p className="text-slate-500 text-sm mt-1">
+          <p className="text-stone-500 text-sm mt-1">
             {mode === "login"
               ? "Enter your registered credentials to access your portal."
               : "Select your role and enter required information to proceed."}
@@ -292,16 +296,16 @@ const AuthPage = () => {
 
         {/* Role Selection Tabs for Register */}
         {mode === "register" && (
-          <div className="flex bg-slate-100 p-1.5 rounded-2xl mb-4 shrink-0">
+          <div className="flex bg-stone-200/70 p-1 rounded-full mb-4 shrink-0">
             {["PATIENT", "DOCTOR"].map((r) => (
               <button
                 key={r}
                 type="button"
                 onClick={() => setRole(r)}
-                className={`flex-1 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 ${
+                className={`flex-1 py-2 rounded-full text-xs font-bold transition-all flex items-center justify-center gap-2 ${
                   role === r
-                    ? "bg-white text-[#0052CC] shadow-md shadow-slate-200"
-                    : "text-slate-500 hover:text-slate-800"
+                    ? "bg-white text-teal-950 shadow-xs"
+                    : "text-stone-500 hover:text-stone-900"
                 }`}
               >
                 {r === "PATIENT" ? (
@@ -549,10 +553,10 @@ const AuthPage = () => {
                           disabled={verifying}
                         />
                         <span
-                          className={`px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-sm transition-all ${
+                          className={`px-3 py-1.5 rounded-full text-xs font-bold flex items-center gap-1.5 shadow-sm transition-all ${
                             isDocVerified
                               ? "bg-emerald-600 text-white"
-                              : "bg-[#0052CC] text-white hover:bg-[#0747A6]"
+                              : "bg-teal-950 text-white hover:bg-teal-900"
                           }`}
                         >
                           {verifying ? (
@@ -584,7 +588,7 @@ const AuthPage = () => {
                 verifying ||
                 (mode === "register" && role === "DOCTOR" && !isDocVerified)
               }
-              className="w-full bg-[#0052CC] text-white py-3.5 rounded-xl font-bold text-sm shadow-lg shadow-blue-500/25 hover:bg-[#0747A6] transition-all disabled:opacity-50 flex items-center justify-center gap-2 mt-4"
+              className="w-full bg-teal-950 text-white py-3.5 rounded-full font-bold text-sm shadow-lg shadow-teal-950/15 hover:bg-teal-900 transition-all disabled:opacity-50 flex items-center justify-center gap-2 mt-4"
             >
               {loading ? (
                 <Ripples size="24" color="#fff" />
@@ -609,8 +613,8 @@ const AuthPage = () => {
             <span>JWT Cookie Auth</span>
           </div>
           <div className="flex items-center gap-1.5">
-            <Building2 className="w-3.5 h-3.5 text-[#0052CC]" />
-            <span>MEDIQ Enterprise v2.4</span>
+            <Building2 className="w-3.5 h-3.5 text-teal-800" />
+            <span>MEDIQ Clinical Suite</span>
           </div>
         </div>
       </div>

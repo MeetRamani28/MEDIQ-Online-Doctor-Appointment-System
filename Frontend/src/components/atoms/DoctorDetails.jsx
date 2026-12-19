@@ -104,44 +104,57 @@ const DoctorDetail = () => {
   if (!doctor) return null;
 
   return (
-    <main className="min-h-screen bg-[#F9FAFB] pt-[12vh] pb-24 font-sans selection:bg-[#0097a7] selection:text-white">
-      <div className="max-w-6xl mx-auto px-6">
+    <main className="pb-16 font-sans selection:bg-teal-900 selection:text-white">
+      <div className="max-w-6xl mx-auto">
         {/* TOP BAR */}
-        <div className="flex items-center justify-between mb-10">
+        <div className="flex items-center justify-between mb-6">
           <button
             onClick={() => navigate(-1)}
-            className="flex items-center gap-2 text-slate-400 hover:text-[#0097a7] transition-all group"
+            className="flex cursor-pointer items-center gap-2 rounded-full border border-stone-200 bg-white px-4 py-2 text-stone-600 hover:text-teal-900 transition-all group"
           >
             <ArrowLeft
-              size={20}
+              size={16}
               className="group-hover:-translate-x-1 transition-transform"
             />
             <span className="text-xs font-bold uppercase tracking-widest">
-              Directory
+              Specialists
             </span>
           </button>
-          <div className="flex items-center gap-2 px-4 py-1.5 bg-cyan-50 rounded-full border border-cyan-100">
-            <Verified size={14} className="text-[#0097a7]" />
-            <span className="text-[10px] font-black text-[#0097a7] uppercase tracking-widest">
+          <div className="flex items-center gap-2 px-4 py-1.5 bg-emerald-50 rounded-full border border-emerald-200">
+            <Verified size={14} className="text-emerald-700" />
+            <span className="text-[10px] font-bold text-emerald-800 uppercase tracking-widest">
               Medical Board Verified
             </span>
           </div>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           {/* LEFT: MINIMAL PROFILE */}
           <div className="lg:col-span-4 space-y-6">
-            <div className="bg-white rounded-[2rem] p-8 border border-slate-100">
+            <div className="clinical-card rounded-[2rem] p-8">
               <div className="flex flex-col items-center">
-                <img
-                  src={getImageSrc(profile?.profileImage)}
-                  alt={doctor.fullName}
-                  className="w-36 h-36 rounded-3xl object-cover mb-6 border-4 border-slate-50 shadow-sm"
-                />
-                <h1 className="text-2xl font-black text-slate-900 tracking-tight mb-1">
-                  Dr. {doctor.fullName}
+                {profile?.profileImage ? (
+                  <img
+                    src={getImageSrc(profile?.profileImage)}
+                    alt={doctor.fullName}
+                    className="w-32 h-32 rounded-3xl object-cover mb-5 border-4 border-stone-100 shadow-sm"
+                  />
+                ) : (
+                  <div className="w-32 h-32 rounded-3xl mb-5 bg-gradient-to-br from-teal-950 to-teal-700 flex items-center justify-center font-mono text-3xl font-bold text-white shadow-sm">
+                    {(doctor.fullName || "DR")
+                      .replace(/^dr\.?\s*/i, "")
+                      .split(" ")
+                      .slice(0, 2)
+                      .map((p) => p[0]?.toUpperCase() || "")
+                      .join("")}
+                  </div>
+                )}
+                <h1 className="text-2xl font-bold capitalize text-stone-950 tracking-tight mb-1 text-center">
+                  {doctor.fullName?.toLowerCase().startsWith("dr")
+                    ? doctor.fullName
+                    : `Dr. ${doctor.fullName}`}
                 </h1>
-                <p className="text-[#0097a7] text-xs font-black uppercase tracking-[0.2em] mb-4">
+                <p className="text-teal-800 text-xs font-mono font-bold uppercase tracking-[0.2em] mb-4">
                   {profile?.specialization?.name}
                 </p>
                 <div className="flex items-center gap-1.5 bg-amber-50 px-3 py-1 rounded-lg">
@@ -223,10 +236,10 @@ const DoctorDetail = () => {
                       setSelectedDayIndex(index);
                       setSelectedSlot(null);
                     }}
-                    className={`shrink-0 flex flex-col items-center justify-center w-16 py-4 rounded-2xl border-2 transition-all ${
+                    className={`shrink-0 flex flex-col items-center justify-center w-16 py-4 rounded-2xl border-2 transition-all cursor-pointer ${
                       selectedDayIndex === index
-                        ? "bg-[#0097a7] border-[#0097a7] text-white shadow-lg shadow-cyan-100 -translate-y-1"
-                        : "bg-white border-slate-50 text-slate-400 hover:border-cyan-100"
+                        ? "bg-teal-950 border-teal-950 text-white shadow-md -translate-y-0.5"
+                        : "bg-white border-stone-200 text-stone-500 hover:border-teal-300"
                     }`}
                   >
                     <span className="text-[9px] font-black uppercase mb-1">
