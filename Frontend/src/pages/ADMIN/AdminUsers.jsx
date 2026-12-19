@@ -1,5 +1,5 @@
 /* eslint-disable no-unused-vars */
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import {
   fetchAllUsers,
@@ -19,14 +19,14 @@ import {
   X,
   User,
   Mail,
-  Calendar,
-  Sparkles,
   ChevronLeft,
   ChevronRight,
   AlertCircle,
+  Search,
+  Users,
 } from "lucide-react";
 
-const ITEMS_PER_PAGE = 6; // Balanced down to 6 for grid layout symmetry
+const ITEMS_PER_PAGE = 9;
 
 const AdminUsers = () => {
   const dispatch = useDispatch();
@@ -34,6 +34,7 @@ const AdminUsers = () => {
 
   const [showModal, setShowModal] = useState(false);
   const [editUser, setEditUser] = useState(null);
+  const [searchQuery, setSearchQuery] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
 
   useEffect(() => {
@@ -47,71 +48,93 @@ const AdminUsers = () => {
     }
   }, [error, dispatch]);
 
-  const totalPages = Math.ceil(users.length / ITEMS_PER_PAGE);
-  const paginatedUsers = users.slice(
+  const filteredUsers = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return users;
+    return users.filter(
+      (u) =>
+        (u.fullName || "").toLowerCase().includes(q) ||
+        (u.email || "").toLowerCase().includes(q),
+    );
+  }, [users, searchQuery]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredUsers.length / ITEMS_PER_PAGE));
+  const paginatedUsers = filteredUsers.slice(
     (currentPage - 1) * ITEMS_PER_PAGE,
     currentPage * ITEMS_PER_PAGE,
   );
 
   useEffect(() => {
-    if (currentPage > totalPages) setCurrentPage(totalPages || 1);
-  }, [users, totalPages, currentPage]);
+    if (currentPage > totalPages) setCurrentPage(totalPages);
+  }, [totalPages, currentPage]);
 
   const handleDelete = (id) => {
     dispatch(deleteUserByAdmin(id))
       .unwrap()
-      .then(() => toast.success("User account successfully removed"))
+      .then(() => toast.success("User account removed"))
       .catch((err) => toast.error(err));
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-8 selection:bg-blue-50 animate-fade-in">
-      <ToastContainer
-        position="top-right"
-        autoClose={2000}
-        hideProgressBar
-        shadow-sm
-      />
+    <div className="space-y-6">
+      <ToastContainer position="top-right" autoClose={2000} hideProgressBar />
 
-      {/* Control Header Strip */}
-      <header className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-slate-100 pb-6">
+      <header className="bento-card p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-            User Directory
+          <span className="pill-badge">
+            <Users size={12} /> Registered Patients ({users.length})
+          </span>
+          <h1 className="font-display text-3xl sm:text-4xl font-semibold text-stone-950 mt-2.5 tracking-tight">
+            Patient &amp; Account{" "}
+            <span className="italic text-[#0D5C57]">Directory</span>
           </h1>
-          <p className="text-sm text-slate-500 mt-1">
-            Manage authenticated accounts, audit patient indices, and control
-            routing profiles.
+          <p className="text-sm text-stone-500 mt-1">
+            View portal users and MediLens AI synced patient identities.
           </p>
         </div>
         <button
+          type="button"
           onClick={() => {
             setEditUser(null);
             setShowModal(true);
           }}
-          className="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-gradient-to-r from-cyan-600 to-teal-500 text-white font-semibold text-sm rounded-xl shadow-xs hover:bg-blue-600 active:scale-95 transition-all duration-200"
+          className="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-[#042F2E] hover:bg-[#0D5C57] text-white font-semibold text-xs rounded-full shadow-sm transition cursor-pointer shrink-0"
         >
-          <Plus size={16} strokeWidth={2.5} /> Register New User
+          <Plus size={15} strokeWidth={2.5} /> Register New User
         </button>
       </header>
 
-      {/* Loading State Wrapper */}
+      <div className="bento-card p-4">
+        <div className="relative">
+          <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-400" />
+          <input
+            type="text"
+            value={searchQuery}
+            onChange={(e) => {
+              setSearchQuery(e.target.value);
+              setCurrentPage(1);
+            }}
+            placeholder="Filter patients by full name or email..."
+            className="w-full rounded-full border border-stone-200 bg-stone-50/70 focus:bg-white focus:border-[#0D5C57] pl-9 pr-4 py-2 text-xs font-medium text-stone-800 outline-none transition"
+          />
+        </div>
+      </div>
+
       {loading ? (
-        <div className="flex flex-col justify-center items-center h-[45vh] bg-white border border-slate-100 rounded-3xl shadow-xs">
-          <Ripples size={55} speed={2} color="#2563eb" />
-          <p className="mt-5 text-slate-500 text-xs font-semibold tracking-widest uppercase animate-pulse">
-            Sourcing accounts registry...
+        <div className="bento-card flex flex-col justify-center items-center h-[42vh]">
+          <Ripples size={52} speed={2} color="#042F2E" />
+          <p className="mt-5 text-stone-500 font-mono text-[11px] font-semibold tracking-widest uppercase animate-pulse">
+            Loading accounts registry...
           </p>
         </div>
-      ) : users.length === 0 ? (
-        <div className="text-center py-24 bg-white border border-slate-100 rounded-3xl shadow-xs">
-          <div className="bg-slate-50 w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-4 border border-slate-100 shadow-inner">
-            <User className="text-slate-300" size={26} />
+      ) : filteredUsers.length === 0 ? (
+        <div className="bento-card text-center py-20">
+          <div className="bg-stone-50 w-14 h-14 rounded-2xl flex items-center justify-center mx-auto mb-3 border border-stone-200 text-stone-400">
+            <User size={24} />
           </div>
-          <h3 className="text-slate-800 font-bold text-sm">Directory Empty</h3>
-          <p className="text-slate-400 text-xs max-w-xs mx-auto mt-1 leading-relaxed">
-            No verified user records or demographic account profiles match the
-            current system stream.
+          <h3 className="text-stone-900 font-bold text-sm">No Patient Accounts Yet</h3>
+          <p className="text-stone-500 text-xs max-w-xs mx-auto mt-1">
+            When patients register or book appointments via MediLens AI, their accounts appear here.
           </p>
         </div>
       ) : (
@@ -123,7 +146,6 @@ const AdminUsers = () => {
         />
       )}
 
-      {/* Pagination Command Section */}
       {totalPages > 1 && (
         <Pagination
           currentPage={currentPage}
@@ -132,7 +154,6 @@ const AdminUsers = () => {
         />
       )}
 
-      {/* Glassmorphic Sheet Modal */}
       {showModal && (
         <UserModal user={editUser} onClose={() => setShowModal(false)} />
       )}
@@ -142,12 +163,11 @@ const AdminUsers = () => {
 
 export default AdminUsers;
 
-/* --- 🌟 Premium Interactive Grid View Replacement --- */
 const UsersGrid = ({ users, handleDelete, setEditUser, setShowModal }) => {
   const [confirmDeleteId, setConfirmDeleteId] = useState(null);
 
   const getInitials = (name) => {
-    if (!name) return "U";
+    if (!name) return "PT";
     return name
       .split(" ")
       .map((n) => n[0])
@@ -157,106 +177,102 @@ const UsersGrid = ({ users, handleDelete, setEditUser, setShowModal }) => {
   };
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+    <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
       {users.map((user) => {
         const isConfirming = confirmDeleteId === user._id;
-
         return (
           <div
             key={user._id}
-            className={`bg-white border rounded-2xl p-5 shadow-xs flex flex-col justify-between transition-all duration-300 hover:shadow-md group relative overflow-hidden ${
-              isConfirming
-                ? "border-rose-200 bg-rose-50/20"
-                : "border-slate-100 hover:border-slate-200"
+            className={`bento-card p-5 flex flex-col justify-between ${
+              isConfirming ? "border-rose-300 bg-rose-50/40" : ""
             }`}
           >
             <div className="space-y-4">
-              {/* Profile Card Header */}
               <div className="flex items-center gap-3.5">
-                <div className="w-12 h-12 rounded-xl bg-blue-50 border border-blue-100/60 text-blue-700 font-bold text-xs flex items-center justify-center shrink-0 tracking-wider group-hover:scale-102 transition-transform shadow-xs uppercase">
+                <div className="w-11 h-11 rounded-2xl bg-[#042F2E] text-white font-mono font-bold text-xs flex items-center justify-center shrink-0 uppercase">
                   {getInitials(user.fullName)}
                 </div>
-                <div className="truncate flex-1">
-                  <h3 className="text-sm font-bold text-slate-900 group-hover:text-blue-600 transition-colors truncate">
-                    {user.fullName || "Anonymous Account"}
+                <div className="min-w-0 flex-1">
+                  <h3 className="text-sm font-bold text-stone-950 capitalize truncate">
+                    {user.fullName || "Registered User"}
                   </h3>
-                  <span className="text-[10px] font-bold text-slate-400 block tracking-tight mt-0.5">
-                    REF ID: #
-                    {user._id?.substring(user._id.length - 8).toUpperCase()}
+                  <span className="font-mono text-[10px] text-stone-400">
+                    REF #{user._id?.slice(-8).toUpperCase()}
                   </span>
                 </div>
               </div>
 
-              {/* Data Properties Block */}
-              <div className="bg-slate-50/50 border border-slate-50 rounded-xl p-3 space-y-2.5 text-xs text-slate-600">
-                <div className="flex items-center gap-2 truncate">
-                  <Mail size={13} className="text-slate-400 shrink-0" />
+              <div className="rounded-2xl bg-stone-50/80 border border-stone-100 p-3.5 space-y-2.5 text-xs">
+                <div className="flex items-center gap-2 text-stone-700 truncate">
+                  <Mail size={13} className="text-[#0D5C57] shrink-0" />
                   <span className="truncate font-medium">{user.email}</span>
                 </div>
-                <div className="grid grid-cols-2 gap-2 pt-2 border-t border-slate-100/80">
-                  <div className="space-y-0.5">
-                    <span className="text-[9px] uppercase tracking-wider font-bold text-slate-400 block">
+                <div className="grid grid-cols-2 gap-2 pt-2 border-t border-stone-200/70">
+                  <div>
+                    <span className="font-mono text-[9px] uppercase font-bold text-stone-400 block">
                       Gender
                     </span>
-                    <span className="font-semibold text-slate-700 capitalize">
+                    <span className="font-semibold text-stone-800 capitalize">
                       {user.gender?.toLowerCase() || "—"}
                     </span>
                   </div>
-                  <div className="space-y-0.5 border-l border-slate-100 pl-3">
-                    <span className="text-[9px] uppercase tracking-wider font-bold text-slate-400 block">
-                      Age Index
+                  <div className="border-l border-stone-200/70 pl-3">
+                    <span className="font-mono text-[9px] uppercase font-bold text-stone-400 block">
+                      Age
                     </span>
-                    <span className="font-semibold text-slate-700">
-                      {user.age ? `${user.age} Yrs` : "—"}
+                    <span className="font-semibold text-stone-800">
+                      {user.age ? `${user.age} yrs` : "—"}
                     </span>
                   </div>
                 </div>
               </div>
             </div>
 
-            {/* Micro-State Delete Guardrail Overlay */}
             {isConfirming ? (
-              <div className="flex items-center justify-between gap-2 mt-5 pt-3 border-t border-rose-100 bg-rose-50/60 -mx-5 -mb-5 p-4 animate-fade-in">
-                <p className="text-xs font-semibold text-rose-800 inline-flex items-center gap-1.5">
-                  <AlertCircle size={13} /> Confirm purge?
-                </p>
+              <div className="flex items-center justify-between gap-2 mt-4 pt-3 border-t border-rose-200">
+                <span className="text-xs font-semibold text-rose-800 inline-flex items-center gap-1">
+                  <AlertCircle size={13} /> Confirm delete?
+                </span>
                 <div className="flex items-center gap-1.5">
                   <button
+                    type="button"
                     onClick={() => setConfirmDeleteId(null)}
-                    className="px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide rounded-md bg-white border border-slate-200 text-slate-600 hover:bg-slate-50"
+                    className="px-3 py-1 text-[11px] font-bold rounded-full bg-white border border-stone-200 text-stone-700 cursor-pointer"
                   >
                     Cancel
                   </button>
                   <button
+                    type="button"
                     onClick={() => {
                       handleDelete(user._id);
                       setConfirmDeleteId(null);
                     }}
-                    className="px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide rounded-md bg-rose-600 text-white hover:bg-rose-700"
+                    className="px-3 py-1 text-[11px] font-bold rounded-full bg-rose-600 text-white cursor-pointer"
                   >
-                    Purge
+                    Delete
                   </button>
                 </div>
               </div>
             ) : (
-              /* Core Form Utility Action Bar */
-              <div className="flex items-center justify-end gap-1.5 mt-5 pt-3 border-t border-slate-50">
+              <div className="flex items-center justify-end gap-1.5 mt-4 pt-3 border-t border-stone-100">
                 <button
+                  type="button"
                   onClick={() => {
                     setEditUser(user);
                     setShowModal(true);
                   }}
-                  className="p-2 text-slate-400 hover:text-slate-800 bg-slate-50 hover:bg-slate-100 border border-slate-100 rounded-lg transition-colors shadow-2xs active:scale-95"
-                  title="Modify Profile Parameters"
+                  className="p-2 rounded-full border border-stone-200 bg-stone-50 hover:bg-[#042F2E] hover:text-white text-stone-600 transition cursor-pointer"
+                  title="Edit User"
                 >
-                  <Pencil size={14} />
+                  <Pencil size={13} />
                 </button>
                 <button
+                  type="button"
                   onClick={() => setConfirmDeleteId(user._id)}
-                  className="p-2 text-slate-400 hover:text-rose-600 bg-slate-50 hover:bg-rose-50 border border-slate-100 hover:border-rose-100 rounded-lg transition-colors shadow-2xs active:scale-95"
-                  title="De-register Account Profile"
+                  className="p-2 rounded-full border border-stone-200 bg-stone-50 hover:bg-rose-600 hover:text-white text-stone-600 transition cursor-pointer"
+                  title="Delete User"
                 >
-                  <Trash2 size={14} />
+                  <Trash2 size={13} />
                 </button>
               </div>
             )}
@@ -267,52 +283,50 @@ const UsersGrid = ({ users, handleDelete, setEditUser, setShowModal }) => {
   );
 };
 
-/* --- 🌟 High Contrast Control Pagination --- */
 const Pagination = ({ currentPage, totalPages, setCurrentPage }) => (
-  <div className="flex flex-col sm:flex-row items-center justify-between gap-4 px-4 py-4 border-t border-slate-100 bg-slate-50/50 rounded-2xl">
-    <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider">
-      Page <strong className="text-slate-800 font-bold">{currentPage}</strong>{" "}
-      of <strong className="text-slate-800 font-bold">{totalPages}</strong>
+  <div className="bento-card flex items-center justify-between px-5 py-3">
+    <span className="font-mono text-xs text-stone-500">
+      Page <strong className="text-stone-950">{currentPage}</strong> of{" "}
+      <strong className="text-stone-950">{totalPages}</strong>
     </span>
-
-    <div className="flex items-center gap-1">
+    <div className="flex items-center gap-1.5">
       <button
+        type="button"
         onClick={() => setCurrentPage((p) => Math.max(p - 1, 1))}
         disabled={currentPage === 1}
-        className="p-1.5 rounded-lg border border-slate-200 text-slate-600 disabled:opacity-40 bg-white hover:bg-slate-50 transition-colors"
+        className="p-1.5 rounded-full border border-stone-200 text-stone-600 disabled:opacity-40 bg-white cursor-pointer"
       >
-        <ChevronLeft size={15} strokeWidth={2.5} />
+        <ChevronLeft size={15} />
       </button>
-
       {[...Array(totalPages)].map((_, i) => {
         const page = i + 1;
         return (
           <button
             key={page}
+            type="button"
             onClick={() => setCurrentPage(page)}
-            className={`px-3 py-1 text-xs font-bold rounded-lg border transition-all ${
+            className={`px-3 py-1 text-xs font-bold rounded-full border cursor-pointer ${
               page === currentPage
-                ? "bg-slate-900 text-white border-slate-900 shadow-2xs"
-                : "bg-white text-slate-600 border-slate-200 hover:bg-slate-50 hover:border-slate-300"
+                ? "bg-[#042F2E] text-white border-[#042F2E]"
+                : "bg-white text-stone-600 border-stone-200"
             }`}
           >
             {page}
           </button>
         );
       })}
-
       <button
+        type="button"
         onClick={() => setCurrentPage((p) => Math.min(p + 1, totalPages))}
         disabled={currentPage === totalPages}
-        className="p-1.5 rounded-lg border border-slate-200 text-slate-600 disabled:opacity-40 bg-white hover:bg-slate-50 transition-colors"
+        className="p-1.5 rounded-full border border-stone-200 text-stone-600 disabled:opacity-40 bg-white cursor-pointer"
       >
-        <ChevronRight size={15} strokeWidth={2.5} />
+        <ChevronRight size={15} />
       </button>
     </div>
   </div>
 );
 
-/* --- 🌟 Functional Layout Dashboard Form Modal --- */
 const UserModal = ({ user, onClose }) => {
   const dispatch = useDispatch();
   const isEdit = Boolean(user);
@@ -342,8 +356,7 @@ const UserModal = ({ user, onClose }) => {
         })
         .catch((err) => toast.error(err));
     } else {
-      if (!form.password)
-        return toast.error("Password is required");
+      if (!form.password) return toast.error("Password is required");
       dispatch(addUserByAdmin(form))
         .unwrap()
         .then(() => {
@@ -355,120 +368,110 @@ const UserModal = ({ user, onClose }) => {
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4 animate-fade-in">
-      <div className="bg-white w-full max-w-md rounded-2xl p-6 overflow-y-auto max-h-[90vh] border border-slate-100 shadow-xl">
-        {/* Modal Heading Header */}
-        <div className="flex justify-between items-center mb-5 border-b border-slate-100 pb-3">
-          <div>
-            <h2 className="text-lg font-bold text-slate-900">
-              {isEdit ? "Modify Identity Specs" : "Register Database User"}
-            </h2>
-            <p className="text-xs text-slate-400 mt-0.5">
-              Fill parameters smoothly to build file maps
-            </p>
-          </div>
+    <div className="fixed inset-0 z-50 bg-stone-950/50 backdrop-blur-xs flex items-center justify-center p-4">
+      <div className="bento-card w-full max-w-md p-6">
+        <div className="flex justify-between items-center mb-5 pb-3 border-b border-stone-100">
+          <h2 className="font-display text-2xl font-semibold text-stone-950">
+            {isEdit ? "Edit User Profile" : "Register Patient"}
+          </h2>
           <button
+            type="button"
             onClick={onClose}
-            className="p-1.5 text-slate-400 hover:text-slate-600 hover:bg-slate-50 border border-slate-100 rounded-lg transition-all active:scale-95"
+            className="p-2 rounded-full border border-stone-200 hover:bg-stone-100 text-stone-600 cursor-pointer"
           >
-            <X size={15} strokeWidth={2.5} />
+            <X size={15} />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-4 text-sm">
-          <div className="space-y-1.5">
-            <label className="text-xs font-bold text-slate-500 uppercase tracking-wide">
-              Account Full Name
+        <form onSubmit={handleSubmit} className="space-y-4 text-xs">
+          <div className="space-y-1">
+            <label className="font-mono text-[10px] font-bold text-stone-500 uppercase">
+              Full Name
             </label>
             <input
               name="fullName"
               type="text"
               value={form.fullName}
               onChange={handleChange}
-              placeholder="e.g. Meet Ramani"
-              className="w-full border border-slate-200 focus:border-blue-500 rounded-xl px-4 py-2 outline-none shadow-inner transition-all font-medium text-slate-800"
+              className="w-full border border-stone-200 focus:border-[#0D5C57] rounded-xl px-3.5 py-2.5 outline-none font-medium"
               required
             />
           </div>
 
-          <div className="space-y-1.5">
-            <label className="text-xs font-bold text-slate-500 uppercase tracking-wide">
-              Secure Email Link
+          <div className="space-y-1">
+            <label className="font-mono text-[10px] font-bold text-stone-500 uppercase">
+              Email Address
             </label>
             <input
               name="email"
               type="email"
               value={form.email}
               onChange={handleChange}
-              placeholder="user@mediq.com"
-              className="w-full border border-slate-200 focus:border-blue-500 rounded-xl px-4 py-2 outline-none shadow-inner transition-all font-medium text-slate-800"
+              className="w-full border border-stone-200 focus:border-[#0D5C57] rounded-xl px-3.5 py-2.5 outline-none font-medium"
               required
             />
           </div>
 
           {!isEdit && (
-            <div className="space-y-1.5">
-              <label className="text-xs font-bold text-slate-500 uppercase tracking-wide">
-                Credentials Password
+            <div className="space-y-1">
+              <label className="font-mono text-[10px] font-bold text-stone-500 uppercase">
+                Password
               </label>
               <input
                 type="password"
                 name="password"
                 value={form.password}
                 onChange={handleChange}
-                placeholder="Assign secure profile access key"
-                className="w-full border border-slate-200 focus:border-blue-500 rounded-xl px-4 py-2 outline-none shadow-inner transition-all font-medium text-slate-800"
+                className="w-full border border-stone-200 focus:border-[#0D5C57] rounded-xl px-3.5 py-2.5 outline-none font-medium"
               />
             </div>
           )}
 
-          <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-1.5">
-              <label className="text-xs font-bold text-slate-500 uppercase tracking-wide">
+          <div className="grid grid-cols-2 gap-3">
+            <div className="space-y-1">
+              <label className="font-mono text-[10px] font-bold text-stone-500 uppercase">
                 Gender
               </label>
               <select
                 name="gender"
                 value={form.gender}
                 onChange={handleChange}
-                className="w-full border border-slate-200 focus:border-blue-500 rounded-xl px-3 py-2 outline-none bg-white font-medium text-slate-700"
+                className="w-full border border-stone-200 focus:border-[#0D5C57] rounded-xl px-3 py-2.5 outline-none bg-white font-medium"
               >
-                <option value="">Select Gender</option>
+                <option value="">Select</option>
                 <option value="MALE">Male</option>
                 <option value="FEMALE">Female</option>
                 <option value="OTHER">Other</option>
               </select>
             </div>
 
-            <div className="space-y-1.5">
-              <label className="text-xs font-bold text-slate-500 uppercase tracking-wide">
-                Age Index
+            <div className="space-y-1">
+              <label className="font-mono text-[10px] font-bold text-stone-500 uppercase">
+                Age
               </label>
               <input
                 type="number"
                 name="age"
                 value={form.age}
                 onChange={handleChange}
-                placeholder="Years"
-                className="w-full border border-slate-200 focus:border-blue-500 rounded-xl px-4 py-2 outline-none shadow-inner font-medium text-slate-800"
+                className="w-full border border-stone-200 focus:border-[#0D5C57] rounded-xl px-3.5 py-2.5 outline-none font-medium"
               />
             </div>
           </div>
 
-          {/* Action Module Blocks */}
-          <div className="flex items-center justify-end gap-2.5 pt-4 border-t border-slate-100">
+          <div className="flex items-center justify-end gap-2 pt-3 border-t border-stone-100">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 text-xs font-bold rounded-xl border border-slate-200 text-slate-600 bg-white hover:bg-slate-50 active:scale-95 transition-all"
+              className="px-4 py-2 font-semibold rounded-full border border-stone-200 text-stone-600 hover:bg-stone-50 cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="px-5 py-2 text-xs font-bold rounded-xl bg-slate-900 text-white hover:bg-blue-600 active:scale-95 transition-all shadow-xs"
+              className="px-5 py-2 font-semibold rounded-full bg-[#042F2E] hover:bg-[#0D5C57] text-white cursor-pointer"
             >
-              {isEdit ? "Save Parameters" : "Register Token Instance"}
+              {isEdit ? "Save Changes" : "Register"}
             </button>
           </div>
         </form>

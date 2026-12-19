@@ -1,5 +1,5 @@
 /* eslint-disable no-unused-vars */
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import {
   fetchAllDoctors,
@@ -20,6 +20,8 @@ import {
   Banknote,
   MapPin,
   Layers,
+  Search,
+  Stethoscope,
 } from "lucide-react";
 import getImageSrc from "../../components/atoms/getImageSrc";
 import { ToastContainer, toast } from "react-toastify";
@@ -36,6 +38,8 @@ const AdminDoctors = () => {
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingId, setEditingId] = useState(null);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [filterSpec, setFilterSpec] = useState("ALL");
   const [formData, setFormData] = useState({
     fullName: "",
     email: "",
@@ -52,12 +56,26 @@ const AdminDoctors = () => {
   });
   const [imagePreview, setImagePreview] = useState(null);
   const [currentPage, setCurrentPage] = useState(1);
-  const doctorsPerPage = 6; // Shifted to 6 for grid balance
+  const doctorsPerPage = 9;
 
   useEffect(() => {
     dispatch(fetchAllDoctors());
     dispatch(fetchSpecializations());
   }, [dispatch]);
+
+  const filteredDoctors = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return doctors.filter((doc) => {
+      const specId = doc.doctorProfile?.specialization?._id || doc.doctorProfile?.specialization;
+      if (filterSpec !== "ALL" && specId !== filterSpec) return false;
+      if (!q) return true;
+      return (
+        (doc.fullName || "").toLowerCase().includes(q) ||
+        (doc.email || "").toLowerCase().includes(q) ||
+        (doc.doctorProfile?.hospitalAddress || "").toLowerCase().includes(q)
+      );
+    });
+  }, [doctors, searchQuery, filterSpec]);
 
   const handleOpenModal = (doctor = null) => {
     if (doctor) {
@@ -65,6 +83,7 @@ const AdminDoctors = () => {
       setFormData({
         fullName: doctor.fullName || "",
         email: doctor.email || "",
+        password: "",
         degree: doctor.doctorProfile?.degree || "",
         experience: doctor.doctorProfile?.experience || "",
         consultationFee: doctor.doctorProfile?.consultationFee || "",
@@ -82,6 +101,7 @@ const AdminDoctors = () => {
       setFormData({
         fullName: "",
         email: "",
+        password: "",
         degree: "",
         experience: "",
         consultationFee: "",
@@ -113,67 +133,27 @@ const AdminDoctors = () => {
     e.preventDefault();
     const data = new FormData();
     Object.entries(formData).forEach(([key, value]) => {
-      if (value !== null && value !== undefined) data.append(key, value);
+      if (value !== null && value !== undefined && value !== "") data.append(key, value);
     });
 
     if (editingId) {
-      const tempDoctor = {
-        _id: editingId,
-        fullName: formData.fullName,
-        email: formData.email,
-        doctorProfile: {
-          degree: formData.degree,
-          experience: formData.experience,
-          consultationFee: formData.consultationFee,
-          description: formData.description,
-          hospitalAddress: formData.hospitalAddress,
-          specialization: { _id: formData.specialization },
-          isActive: formData.available,
-          maxAppointmentsPerDay: formData.maxAppointmentsPerDay,
-          profileImage: imagePreview,
-        },
-      };
-      dispatch({ type: "admin/updateDoctorOptimistic", payload: tempDoctor });
       setIsModalOpen(false);
       try {
-        await dispatch(
-          updateDoctor({ id: editingId, doctorData: data }),
-        ).unwrap();
+        await dispatch(updateDoctor({ id: editingId, doctorData: data })).unwrap();
         toast.success("Doctor updated successfully!");
+        dispatch(fetchAllDoctors());
       } catch {
         toast.error("Update failed. Re-syncing system data.");
         dispatch(fetchAllDoctors());
       }
     } else {
-      const tempId = Date.now();
-      const tempDoctor = {
-        _id: tempId,
-        fullName: formData.fullName,
-        email: formData.email,
-        doctorProfile: {
-          degree: formData.degree,
-          experience: formData.experience,
-          consultationFee: formData.consultationFee,
-          description: formData.description,
-          hospitalAddress: formData.hospitalAddress,
-          specialization: { _id: formData.specialization },
-          isActive: formData.available,
-          maxAppointmentsPerDay: formData.maxAppointmentsPerDay,
-          profileImage: imagePreview,
-        },
-      };
-      dispatch({ type: "admin/addDoctorOptimistic", payload: tempDoctor });
       setIsModalOpen(false);
       try {
-        const result = await dispatch(addDoctor(data)).unwrap();
-        dispatch({
-          type: "admin/replaceTempDoctor",
-          payload: { tempId, doctor: result },
-        });
+        await dispatch(addDoctor(data)).unwrap();
         toast.success("Doctor registered successfully!");
+        dispatch(fetchAllDoctors());
       } catch {
         toast.error("Failed to add doctor.");
-        dispatch({ type: "admin/removeTempDoctor", payload: tempId });
       }
     }
   };
@@ -199,183 +179,216 @@ const AdminDoctors = () => {
     }
   };
 
-  // Pagination bounds calculation
   const indexOfLastDoctor = currentPage * doctorsPerPage;
   const indexOfFirstDoctor = indexOfLastDoctor - doctorsPerPage;
-  const currentDoctors = doctors.slice(indexOfFirstDoctor, indexOfLastDoctor);
-  const totalPages = Math.ceil(doctors.length / doctorsPerPage);
+  const currentDoctors = filteredDoctors.slice(indexOfFirstDoctor, indexOfLastDoctor);
+  const totalPages = Math.max(1, Math.ceil(filteredDoctors.length / doctorsPerPage));
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-8 selection:bg-teal-50">
-      <ToastContainer
-        position="top-right"
-        autoClose={2000}
-        hideProgressBar
-        shadow-sm
-      />
+    <div className="space-y-6">
+      <ToastContainer position="top-right" autoClose={2000} hideProgressBar />
 
-      {/* Main Command Header Strip */}
-      <header className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-slate-100 pb-6">
+      {/* Header Bento Card */}
+      <header className="bento-card p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-            Practitioner Directory
+          <span className="pill-badge">
+            <Stethoscope size={12} /> Specialist Roster ({doctors.length})
+          </span>
+          <h1 className="font-display text-3xl sm:text-4xl font-semibold text-stone-950 mt-2.5 tracking-tight">
+            Practitioner{" "}
+            <span className="italic text-[#0D5C57]">Directory</span>
           </h1>
-          <p className="text-sm text-slate-500 mt-1">
-            Configure system status, availability lineup, and specialized access
-            nodes.
+          <p className="text-sm text-stone-500 mt-1">
+            Verify credentials, filter by department, toggle intake status, or register new clinicians.
           </p>
         </div>
         <button
+          type="button"
           onClick={() => handleOpenModal()}
-          className="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-gradient-to-r from-cyan-600 to-teal-500 text-white font-semibold text-sm rounded-xl shadow-sm hover:bg-teal-600 active:scale-95 transition-all duration-200"
+          className="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-[#042F2E] hover:bg-[#0D5C57] text-white font-semibold text-xs rounded-full shadow-sm transition cursor-pointer shrink-0"
         >
-          <Plus size={16} strokeWidth={2.5} /> Register New Doctor
+          <Plus size={15} strokeWidth={2.5} /> Register New Doctor
         </button>
       </header>
 
-      {/* Loading Canvas state */}
+      {/* Filter & Search Bar */}
+      <div className="bento-card p-4 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+        <div className="relative flex-1">
+          <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-400" />
+          <input
+            type="text"
+            value={searchQuery}
+            onChange={(e) => {
+              setSearchQuery(e.target.value);
+              setCurrentPage(1);
+            }}
+            placeholder="Search by doctor name, email, or hospital location..."
+            className="w-full rounded-full border border-stone-200 bg-stone-50/70 focus:bg-white focus:border-[#0D5C57] pl-9 pr-4 py-2 text-xs font-medium text-stone-800 outline-none transition"
+          />
+        </div>
+        <select
+          value={filterSpec}
+          onChange={(e) => {
+            setFilterSpec(e.target.value);
+            setCurrentPage(1);
+          }}
+          className="rounded-full border border-stone-200 bg-stone-50/70 px-4 py-2 text-xs font-semibold text-stone-700 outline-none focus:border-[#0D5C57]"
+        >
+          <option value="ALL">All Departments ({doctors.length})</option>
+          {specializations.map((s) => (
+            <option key={s._id} value={s._id}>
+              {s.name}
+            </option>
+          ))}
+        </select>
+      </div>
+
       {loading && (
-        <div className="flex flex-col justify-center items-center h-[40vh] bg-white border border-slate-100 rounded-3xl shadow-xs">
-          <Ripples size={55} speed={2} color="#0d9488" />
-          <p className="mt-5 text-slate-500 text-xs font-semibold tracking-widest uppercase animate-pulse">
-            Sourcing System Registry...
+        <div className="bento-card flex flex-col justify-center items-center h-[40vh]">
+          <Ripples size={52} speed={2} color="#042F2E" />
+          <p className="mt-5 text-stone-500 font-mono text-[11px] font-semibold tracking-widest uppercase animate-pulse">
+            Loading practitioner registry...
           </p>
         </div>
       )}
 
-      {/* Exceptional Alert Canvas */}
       {error && (
-        <div className="bg-rose-50 border-l-4 border-rose-500 p-4 rounded-r-xl shadow-xs">
-          <div className="flex gap-3 items-center">
-            <div className="w-1.5 h-1.5 rounded-full bg-rose-500 animate-ping" />
-            <p className="text-rose-900 font-medium text-sm">{error}</p>
-          </div>
+        <div className="bento-card border-rose-200 bg-rose-50/70 p-4 text-sm text-rose-900 font-medium">
+          {error}
         </div>
       )}
 
-      {/* Modern Asymmetric Profiler Card-Grid System */}
+      {!loading && currentDoctors.length === 0 && (
+        <div className="bento-card p-12 text-center text-sm text-stone-500">
+          No practitioners match the current filter. Try clearing the search box or switching departments.
+        </div>
+      )}
+
       {!loading && currentDoctors.length > 0 && (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {currentDoctors.map((doc) => (
-            <div
-              key={doc._id}
-              className="bg-white border border-slate-100 rounded-2xl p-5 shadow-xs flex flex-col justify-between transition-all duration-300 hover:shadow-md hover:border-slate-200 group"
-            >
-              {/* Header Structural Wrapper */}
-              <div className="space-y-4">
-                <div className="flex items-start justify-between gap-3">
-                  <div className="flex items-center gap-3.5">
-                    <img
-                      src={getImageSrc(doc.doctorProfile?.profileImage)}
-                      alt={doc.fullName}
-                      className="w-14 h-14 rounded-xl object-cover border border-slate-100 shadow-inner group-hover:scale-102 transition-transform duration-300"
-                    />
-                    <div>
-                      <h3 className="text-sm font-bold text-slate-900 tracking-tight group-hover:text-teal-600 transition-colors">
-                        {doc.fullName}
-                      </h3>
-                      <p className="text-xs text-slate-400 mt-0.5 font-medium">
-                        {doc.email}
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+          {currentDoctors.map((doc) => {
+            const specName =
+              specializations.find((s) => s._id === doc.doctorProfile?.specialization?._id)
+                ?.name ||
+              doc.doctorProfile?.specialization?.name ||
+              "General Medicine";
+            return (
+              <div
+                key={doc._id}
+                className="bento-card p-5 flex flex-col justify-between group"
+              >
+                <div className="space-y-4">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex items-center gap-3.5 min-w-0">
+                      <img
+                        src={getImageSrc(doc.doctorProfile?.profileImage)}
+                        alt={doc.fullName}
+                        className="w-14 h-14 rounded-2xl object-cover border border-stone-200 bg-stone-50 shrink-0"
+                      />
+                      <div className="min-w-0">
+                        <h3 className="text-sm font-bold text-stone-950 capitalize truncate">
+                          Dr. {(doc.fullName || "").replace(/^dr\.?\s*/i, "")}
+                        </h3>
+                        <p className="text-xs text-stone-500 truncate mt-0.5">
+                          {doc.email}
+                        </p>
+                      </div>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => handleToggleStatus(doc._id)}
+                      className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full font-mono text-[10px] font-bold uppercase border cursor-pointer shrink-0 transition ${
+                        doc.doctorProfile?.isActive
+                          ? "bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-100"
+                          : "bg-rose-50 text-rose-700 border-rose-200 hover:bg-rose-100"
+                      }`}
+                    >
+                      {doc.doctorProfile?.isActive ? (
+                        <ShieldCheck size={11} />
+                      ) : (
+                        <ShieldAlert size={11} />
+                      )}
+                      {doc.doctorProfile?.isActive ? "Active" : "Halted"}
+                    </button>
+                  </div>
+
+                  <div className="flex flex-wrap gap-1.5">
+                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-stone-100 text-stone-700 font-mono text-[10px] font-semibold">
+                      <Award size={10} /> {doc.doctorProfile?.degree || "MBBS, MD"}
+                    </span>
+                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-teal-50 border border-teal-200/70 text-[#0D5C57] font-mono text-[10px] font-bold">
+                      <Layers size={10} /> {specName}
+                    </span>
+                  </div>
+
+                  <div className="rounded-2xl bg-stone-50/80 border border-stone-100 p-3.5 space-y-2 text-xs">
+                    <div className="flex items-center justify-between">
+                      <span className="font-mono text-[10px] uppercase text-stone-400 font-bold">
+                        Experience
+                      </span>
+                      <span className="font-semibold text-stone-800">
+                        {doc.doctorProfile?.experience || 0} Years
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <span className="font-mono text-[10px] uppercase text-stone-400 font-bold">
+                        Consultation Fee
+                      </span>
+                      <span className="font-mono font-bold text-stone-950 inline-flex items-center gap-1">
+                        <Banknote size={12} className="text-[#0D5C57]" /> ₹
+                        {doc.doctorProfile?.consultationFee || 0}
+                      </span>
+                    </div>
+                    <div className="flex gap-2 pt-2 border-t border-stone-200/60">
+                      <MapPin size={13} className="text-stone-400 shrink-0 mt-0.5" />
+                      <p className="text-stone-600 line-clamp-1">
+                        {doc.doctorProfile?.hospitalAddress || "MEDIQ Clinic Network"}
                       </p>
                     </div>
                   </div>
-
-                  {/* Operational Status Switch Node */}
-                  <button
-                    onClick={() => handleToggleStatus(doc._id)}
-                    className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[10px] font-bold tracking-wider uppercase border transition-all ${
-                      doc.doctorProfile?.isActive
-                        ? "bg-emerald-50 text-emerald-700 border-emerald-100 hover:bg-emerald-100"
-                        : "bg-rose-50 text-rose-700 border-rose-100 hover:bg-rose-100"
-                    }`}
-                  >
-                    {doc.doctorProfile?.isActive ? (
-                      <ShieldCheck size={12} strokeWidth={2.5} />
-                    ) : (
-                      <ShieldAlert size={12} strokeWidth={2.5} />
-                    )}
-                    {doc.doctorProfile?.isActive ? "Active" : "Halted"}
-                  </button>
                 </div>
 
-                {/* Technical Credentials Tag Pill Node */}
-                <div className="flex flex-wrap gap-1.5 pt-1">
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-50 border border-slate-100 text-slate-500 font-bold text-[10px] uppercase">
-                    <Award size={10} /> {doc.doctorProfile?.degree || "N/A"}
+                <div className="flex items-center justify-between mt-4 pt-3 border-t border-stone-100">
+                  <span className="font-mono text-[10px] text-stone-400">
+                    PASS: doctor@123
                   </span>
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-teal-50/60 border border-teal-100/60 text-teal-700 font-bold text-[10px] uppercase">
-                    <Layers size={10} />{" "}
-                    {specializations.find(
-                      (s) => s._id === doc.doctorProfile?.specialization?._id,
-                    )?.name || "General Route"}
-                  </span>
-                </div>
-
-                {/* Metadata Field Block */}
-                <div className="bg-slate-50/50 border border-slate-50 rounded-xl p-3 space-y-2.5 text-xs text-slate-600">
-                  <div className="flex items-center justify-between">
-                    <span className="text-slate-400 font-semibold uppercase tracking-wider text-[9px]">
-                      Clinical Seniority
-                    </span>
-                    <span className="font-bold text-slate-700">
-                      {doc.doctorProfile?.experience || "0"} Active Years
-                    </span>
-                  </div>
-                  <div className="flex items-center justify-between">
-                    <span className="text-slate-400 font-semibold uppercase tracking-wider text-[9px]">
-                      Consultation Fee
-                    </span>
-                    <span className="font-bold text-slate-800 inline-flex items-center gap-0.5">
-                      <Banknote size={12} className="text-slate-400" /> ₹
-                      {doc.doctorProfile?.consultationFee || "0"}
-                    </span>
-                  </div>
-                  <div className="flex gap-2 pt-1 border-t border-slate-100">
-                    <MapPin
-                      size={13}
-                      className="text-slate-400 shrink-0 mt-0.5"
-                    />
-                    <p className="text-slate-500 line-clamp-1 font-medium">
-                      {doc.doctorProfile?.hospitalAddress ||
-                        "No Anchor Address Configured"}
-                    </p>
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => handleOpenModal(doc)}
+                      className="p-2 rounded-full border border-stone-200 bg-stone-50 hover:bg-[#042F2E] hover:text-white text-stone-600 transition cursor-pointer"
+                      title="Edit Doctor"
+                    >
+                      <Pencil size={13} />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleDelete(doc._id)}
+                      className="p-2 rounded-full border border-stone-200 bg-stone-50 hover:bg-rose-600 hover:text-white text-stone-600 transition cursor-pointer"
+                      title="Remove Doctor"
+                    >
+                      <Trash2 size={13} />
+                    </button>
                   </div>
                 </div>
               </div>
-
-              {/* Utility Form Action Bar */}
-              <div className="flex items-center justify-end gap-2 mt-5 pt-3 border-t border-slate-50">
-                <button
-                  onClick={() => handleOpenModal(doc)}
-                  className="p-2 text-slate-400 hover:text-slate-800 bg-slate-50 hover:bg-slate-100 border border-slate-100 rounded-lg transition-colors shadow-xs active:scale-95"
-                  title="Modify Practitioner Specs"
-                >
-                  <Pencil size={14} />
-                </button>
-                <button
-                  onClick={() => handleDelete(doc._id)}
-                  className="p-2 text-slate-400 hover:text-rose-600 bg-slate-50 hover:bg-rose-50 border border-slate-100 hover:border-rose-100 rounded-lg transition-colors shadow-xs active:scale-95"
-                  title="De-register Record Node"
-                >
-                  <Trash2 size={14} />
-                </button>
-              </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
 
-      {/* Pagination Command Cluster */}
-      {doctors.length > doctorsPerPage && (
-        <div className="flex justify-center items-center gap-1.5 pt-6 border-t border-slate-100">
+      {totalPages > 1 && (
+        <div className="flex flex-wrap justify-center items-center gap-1.5 pt-2">
           {[...Array(totalPages)].map((_, i) => (
             <button
               key={i + 1}
+              type="button"
               onClick={() => setCurrentPage(i + 1)}
-              className={`px-3 py-1 text-xs font-bold rounded-lg border transition-all ${
+              className={`px-3.5 py-1.5 text-xs font-bold rounded-full border transition cursor-pointer ${
                 currentPage === i + 1
-                  ? "bg-gradient-to-r from-cyan-600 to-teal-500 text-white shadow-xs"
-                  : "bg-white text-slate-600 border-slate-200 hover:bg-slate-50 hover:border-slate-300"
+                  ? "bg-[#042F2E] text-white border-[#042F2E]"
+                  : "bg-white text-stone-600 border-stone-200 hover:border-stone-400"
               }`}
             >
               {i + 1}
@@ -384,148 +397,129 @@ const AdminDoctors = () => {
         </div>
       )}
 
-      {/* Glassmorphic Layer Modal Dashboard Form */}
+      {/* Modal */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4 animate-fade-in">
-          <div className="bg-white w-full max-w-2xl rounded-2xl shadow-xl p-6 overflow-y-auto max-h-[85vh] border border-slate-100">
-            {/* Modal Heading Control */}
-            <div className="flex justify-between items-center mb-6 border-b border-slate-100 pb-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-950/50 backdrop-blur-xs p-4">
+          <div className="bento-card w-full max-w-2xl p-6 sm:p-7 overflow-y-auto max-h-[88vh]">
+            <div className="flex justify-between items-center mb-5 pb-4 border-b border-stone-100">
               <div>
-                <h2 className="text-lg font-bold text-slate-900">
-                  {editingId
-                    ? "Modify Practitioner Parameters"
-                    : "System Core Registration"}
+                <h2 className="font-display text-2xl font-semibold text-stone-950">
+                  {editingId ? "Update Practitioner Profile" : "Register New Specialist"}
                 </h2>
-                <p className="text-xs text-slate-400 mt-0.5">
-                  Fill out registry parameters securely
+                <p className="text-xs text-stone-500 mt-0.5">
+                  Manage credentials, specialty assignment, and consultation fees.
                 </p>
               </div>
               <button
+                type="button"
                 onClick={() => setIsModalOpen(false)}
-                className="p-1.5 text-slate-400 hover:text-slate-600 hover:bg-slate-50 border border-slate-100 rounded-lg transition-all active:scale-95"
+                className="p-2 rounded-full border border-stone-200 hover:bg-stone-100 text-stone-600 cursor-pointer"
               >
-                <X size={16} strokeWidth={2.5} />
+                <X size={16} />
               </button>
             </div>
 
-            <form onSubmit={handleSubmit} className="space-y-5 text-sm">
+            <form onSubmit={handleSubmit} className="space-y-4 text-xs">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="space-y-1.5">
-                  <label className="text-xs font-bold text-slate-500 uppercase tracking-wide">
+                <div className="space-y-1">
+                  <label className="font-mono text-[10px] font-bold text-stone-500 uppercase">
                     Full Name
                   </label>
                   <input
                     type="text"
                     name="fullName"
-                    placeholder="e.g. Dr. Jane Smith"
                     value={formData.fullName}
                     onChange={handleChange}
-                    className="w-full border border-slate-200 focus:border-teal-500 rounded-xl px-4 py-2 outline-none shadow-inner transition-all font-medium text-slate-800"
+                    className="w-full border border-stone-200 focus:border-[#0D5C57] rounded-xl px-3.5 py-2.5 outline-none font-medium"
                     required
                   />
                 </div>
-
-                <div className="space-y-1.5">
-                  <label className="text-xs font-bold text-slate-500 uppercase tracking-wide">
-                    Identity Email
+                <div className="space-y-1">
+                  <label className="font-mono text-[10px] font-bold text-stone-500 uppercase">
+                    Email
                   </label>
                   <input
                     type="email"
                     name="email"
-                    placeholder="practitioner@system.com"
                     value={formData.email}
                     onChange={handleChange}
-                    className="w-full border border-slate-200 focus:border-teal-500 rounded-xl px-4 py-2 outline-none shadow-inner transition-all font-medium text-slate-800"
+                    className="w-full border border-stone-200 focus:border-[#0D5C57] rounded-xl px-3.5 py-2.5 outline-none font-medium"
                     required
                   />
                 </div>
-
-                <div className="space-y-1.5">
-                  <label className="text-xs font-bold text-slate-500 uppercase tracking-wide">
-                    Routing Access Password
+                <div className="space-y-1">
+                  <label className="font-mono text-[10px] font-bold text-stone-500 uppercase">
+                    Password
                   </label>
                   <input
                     type="password"
                     name="password"
-                    placeholder={
-                      editingId
-                        ? "•••••••• (Leave blank to keep configuration)"
-                        : "Secure entry validation"
-                    }
+                    placeholder={editingId ? "Leave blank to preserve" : "Minimum 6 chars"}
                     value={formData.password}
                     onChange={handleChange}
-                    className="w-full border border-slate-200 focus:border-teal-500 rounded-xl px-4 py-2 outline-none shadow-inner transition-all font-medium text-slate-800"
+                    className="w-full border border-stone-200 focus:border-[#0D5C57] rounded-xl px-3.5 py-2.5 outline-none font-medium"
                   />
                 </div>
-
-                <div className="space-y-1.5">
-                  <label className="text-xs font-bold text-slate-500 uppercase tracking-wide">
-                    Degree Badge
+                <div className="space-y-1">
+                  <label className="font-mono text-[10px] font-bold text-stone-500 uppercase">
+                    Degree
                   </label>
                   <input
                     type="text"
                     name="degree"
-                    placeholder="MD, MBBS, MS, PhD"
                     value={formData.degree}
                     onChange={handleChange}
-                    className="w-full border border-slate-200 focus:border-teal-500 rounded-xl px-4 py-2 outline-none shadow-inner transition-all font-medium text-slate-800"
+                    className="w-full border border-stone-200 focus:border-[#0D5C57] rounded-xl px-3.5 py-2.5 outline-none font-medium"
                   />
                 </div>
-
-                <div className="space-y-1.5">
-                  <label className="text-xs font-bold text-slate-500 uppercase tracking-wide">
-                    Experience Bound (Yrs)
+                <div className="space-y-1">
+                  <label className="font-mono text-[10px] font-bold text-stone-500 uppercase">
+                    Experience (Yrs)
                   </label>
                   <input
                     type="number"
                     name="experience"
-                    placeholder="Years active"
                     value={formData.experience}
                     onChange={handleChange}
-                    className="w-full border border-slate-200 focus:border-teal-500 rounded-xl px-4 py-2 outline-none shadow-inner transition-all font-medium text-slate-800"
+                    className="w-full border border-stone-200 focus:border-[#0D5C57] rounded-xl px-3.5 py-2.5 outline-none font-medium"
                   />
                 </div>
-
-                <div className="space-y-1.5">
-                  <label className="text-xs font-bold text-slate-500 uppercase tracking-wide">
-                    Consultation Rate (INR)
+                <div className="space-y-1">
+                  <label className="font-mono text-[10px] font-bold text-stone-500 uppercase">
+                    Fee (INR)
                   </label>
                   <input
                     type="number"
                     name="consultationFee"
-                    placeholder="Fee index"
                     value={formData.consultationFee}
                     onChange={handleChange}
-                    className="w-full border border-slate-200 focus:border-teal-500 rounded-xl px-4 py-2 outline-none shadow-inner transition-all font-medium text-slate-800"
+                    className="w-full border border-stone-200 focus:border-[#0D5C57] rounded-xl px-3.5 py-2.5 outline-none font-medium"
                   />
                 </div>
-
-                <div className="space-y-1.5">
-                  <label className="text-xs font-bold text-slate-500 uppercase tracking-wide">
-                    Intake Limit/Day
+                <div className="space-y-1">
+                  <label className="font-mono text-[10px] font-bold text-stone-500 uppercase">
+                    Max Intakes / Day
                   </label>
                   <input
                     type="number"
                     name="maxAppointmentsPerDay"
-                    placeholder="Max queue density"
                     value={formData.maxAppointmentsPerDay}
                     onChange={handleChange}
-                    className="w-full border border-slate-200 focus:border-teal-500 rounded-xl px-4 py-2 outline-none shadow-inner transition-all font-medium text-slate-800"
+                    className="w-full border border-stone-200 focus:border-[#0D5C57] rounded-xl px-3.5 py-2.5 outline-none font-medium"
                   />
                 </div>
-
-                <div className="space-y-1.5">
-                  <label className="text-xs font-bold text-slate-500 uppercase tracking-wide">
-                    Domain Routing Classification
+                <div className="space-y-1">
+                  <label className="font-mono text-[10px] font-bold text-stone-500 uppercase">
+                    Department
                   </label>
                   <select
                     name="specialization"
                     value={formData.specialization}
                     onChange={handleChange}
-                    className="w-full border border-slate-200 focus:border-teal-500 rounded-xl px-4 py-2 outline-none bg-white font-medium text-slate-700"
+                    className="w-full border border-stone-200 focus:border-[#0D5C57] rounded-xl px-3.5 py-2.5 outline-none bg-white font-medium"
                     required
                   >
-                    <option value="">Select Domain Specialization</option>
+                    <option value="">Select Department</option>
                     {specializations.map((s) => (
                       <option key={s._id} value={s._id}>
                         {s.name}
@@ -533,81 +527,60 @@ const AdminDoctors = () => {
                     ))}
                   </select>
                 </div>
-
-                <div className="space-y-1.5 md:col-span-2">
-                  <label className="text-xs font-bold text-slate-500 uppercase tracking-wide">
-                    Anchor Hospital Address
+                <div className="space-y-1 md:col-span-2">
+                  <label className="font-mono text-[10px] font-bold text-stone-500 uppercase">
+                    Clinic / Hospital Address
                   </label>
                   <input
                     type="text"
                     name="hospitalAddress"
-                    placeholder="Full physical structural facilities footprint location description"
                     value={formData.hospitalAddress}
                     onChange={handleChange}
-                    className="w-full border border-slate-200 focus:border-teal-500 rounded-xl px-4 py-2 outline-none shadow-inner font-medium text-slate-800"
+                    className="w-full border border-stone-200 focus:border-[#0D5C57] rounded-xl px-3.5 py-2.5 outline-none font-medium"
                   />
                 </div>
               </div>
 
-              <div className="space-y-1.5">
-                <label className="text-xs font-bold text-slate-500 uppercase tracking-wide">
-                  Public Biography Segment
+              <div className="space-y-1">
+                <label className="font-mono text-[10px] font-bold text-stone-500 uppercase">
+                  Clinical Bio
                 </label>
                 <textarea
                   name="description"
-                  placeholder="Summarize expert field focus parameters..."
                   value={formData.description}
                   onChange={handleChange}
-                  className="w-full border border-slate-200 focus:border-teal-500 rounded-xl px-4 py-2 outline-none h-20 shadow-inner font-medium text-slate-800"
+                  rows={2}
+                  className="w-full border border-stone-200 focus:border-[#0D5C57] rounded-xl px-3.5 py-2.5 outline-none font-medium"
                 />
               </div>
 
-              <div className="flex items-center gap-3 bg-slate-50 border border-slate-100 p-3 rounded-xl max-w-max">
-                <input
-                  type="checkbox"
-                  name="available"
-                  id="available-toggle"
-                  checked={formData.available}
-                  onChange={handleChange}
-                  className="h-4 w-4 accent-slate-900 border-slate-300 rounded-md cursor-pointer"
-                />
-                <label
-                  htmlFor="available-toggle"
-                  className="text-xs text-slate-700 font-bold uppercase tracking-wide cursor-pointer select-none"
-                >
-                  Immediate Stream Intake Available
-                </label>
-              </div>
-
-              <div className="border-t border-slate-100 pt-4 flex flex-col md:flex-row gap-4 items-start md:items-center justify-between">
-                <div className="space-y-1.5 max-w-xs">
-                  <label className="text-xs font-bold text-slate-500 uppercase tracking-wide block">
-                    Directory Identity Portrait
+              <div className="flex flex-wrap items-center justify-between gap-4 border-t border-stone-100 pt-4">
+                <div>
+                  <label className="font-mono text-[10px] font-bold text-stone-500 uppercase block mb-1">
+                    Portrait Image
                   </label>
                   <input
                     type="file"
                     name="profileImage"
                     accept="image/*"
                     onChange={handleChange}
-                    className="text-xs text-slate-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-slate-100 file:text-slate-800 hover:file:bg-slate-200 cursor-pointer"
+                    className="text-xs text-stone-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-full file:border-0 file:bg-stone-100 file:font-semibold"
                   />
                 </div>
                 {imagePreview && (
                   <img
                     src={imagePreview}
-                    alt="Core Profile Preview"
-                    className="w-16 h-16 rounded-xl object-cover border border-slate-200 shadow-sm transition-all animate-fade-in"
+                    alt="Preview"
+                    className="w-14 h-14 rounded-2xl object-cover border border-stone-200"
                   />
                 )}
               </div>
 
               <button
                 type="submit"
-                className="w-full bg-gradient-to-r from-cyan-600 to-teal-500 text-white font-bold py-3 rounded-xl shadow-xs hover:bg-teal-600 active:scale-[0.99] transition-all duration-200 mt-2"
+                className="w-full rounded-full bg-[#042F2E] hover:bg-[#0D5C57] text-white font-semibold py-3 text-xs transition cursor-pointer"
               >
-                {editingId
-                  ? "Commit Spectrum Matrix Changes"
-                  : "Confirm Structural Registration Pipeline"}
+                {editingId ? "Save Changes" : "Confirm Registration"}
               </button>
             </form>
           </div>

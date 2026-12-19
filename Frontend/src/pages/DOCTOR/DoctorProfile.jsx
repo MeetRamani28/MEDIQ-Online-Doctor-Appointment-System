@@ -18,8 +18,8 @@ import {
   IndianRupee,
   Save,
   Camera,
-  Info,
   ShieldCheck,
+  Stethoscope,
 } from "lucide-react";
 import { Ripples } from "ldrs/react";
 import { toast, ToastContainer } from "react-toastify";
@@ -91,178 +91,158 @@ const DoctorProfile = () => {
 
   if (loading && !profile) {
     return (
-      <div className="h-[80vh] flex flex-col justify-center items-center gap-4">
-        <Ripples size={70} color="#10b981" />
-        <span className="text-[10px] font-black text-slate-400 uppercase tracking-[0.3em] animate-pulse">
-          Loading Identity
+      <div className="bento-card h-[55vh] flex flex-col justify-center items-center gap-4">
+        <Ripples size={52} color="#042F2E" />
+        <span className="font-mono text-[11px] font-bold text-stone-500 uppercase tracking-widest animate-pulse">
+          Loading practitioner profile...
         </span>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-[#FBFCFD] p-6 md:p-10 lg:p-14">
-      <ToastContainer position="top-right" theme="colored" hideProgressBar />
+    <div className="space-y-6">
+      <ToastContainer position="top-right" autoClose={2500} hideProgressBar />
 
-      <div className="max-w-5xl mx-auto">
-        {/* Header Section */}
-        <div className="mb-10 text-left">
-          <h1 className="text-4xl font-light text-slate-900 tracking-tighter">
-            Profile <span className="font-bold">Settings</span>
-          </h1>
-          <p className="text-slate-500 text-sm mt-2 font-medium">
-            Update your professional identity and clinical details.
-          </p>
+      <header className="bento-card p-6 sm:p-8 text-left">
+        <span className="pill-badge">
+          <Stethoscope size={12} /> Practitioner Profile
+        </span>
+        <h1 className="font-display text-3xl sm:text-4xl font-semibold text-stone-950 mt-2.5 tracking-tight">
+          Identity &amp;{" "}
+          <span className="italic text-[#0D5C57]">Credentials</span>
+        </h1>
+        <p className="text-sm text-stone-500 mt-1">
+          Keep your consultation details, clinic location, and portrait photo current.
+        </p>
+      </header>
+
+      <form onSubmit={handleSubmit} className="space-y-6">
+        <div className="bento-card p-6 sm:p-8 flex flex-col sm:flex-row items-center gap-6 text-left">
+          <div className="relative group shrink-0">
+            <div className="w-28 h-28 rounded-3xl overflow-hidden border-2 border-stone-200 bg-stone-50 relative">
+              <img
+                src={avatarPreview || "/images/doctor.png"}
+                alt="Doctor Portrait"
+                className="w-full h-full object-cover"
+              />
+              <div className="absolute inset-0 bg-stone-950/40 opacity-0 group-hover:opacity-100 transition flex items-center justify-center cursor-pointer">
+                <Camera className="text-white" size={22} />
+              </div>
+              <input
+                type="file"
+                accept="image/*"
+                onChange={handleImageChange}
+                className="absolute inset-0 opacity-0 cursor-pointer"
+              />
+            </div>
+            <div className="absolute -bottom-1.5 -right-1.5 bg-[#042F2E] text-emerald-300 p-1.5 rounded-xl border-2 border-white">
+              <ShieldCheck size={15} />
+            </div>
+          </div>
+
+          <div className="text-center sm:text-left">
+            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-3 py-0.5 font-mono text-[10px] font-bold uppercase text-emerald-800">
+              Verified Clinician
+            </span>
+            <h2 className="font-display text-3xl font-semibold text-stone-950 capitalize mt-1.5">
+              Dr. {(form.fullName || "").replace(/^dr\.?\s*/i, "") || "Practitioner"}
+            </h2>
+            <p className="text-xs text-stone-500 flex items-center justify-center sm:justify-start gap-1.5 mt-1">
+              <Mail size={13} className="text-[#0D5C57]" /> {form.email}
+            </p>
+          </div>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-8">
-          {/* Avatar & Basic Info Card */}
-          <div className="bg-white rounded-[2.5rem] border border-slate-100 p-8 md:p-10 shadow-sm flex flex-col md:flex-row items-center gap-10">
-            <div className="relative group">
-              <div className="w-36 h-36 rounded-[2.5rem] overflow-hidden border-4 border-slate-50 shadow-xl relative">
-                <img
-                  src={
-                    avatarPreview ||
-                    `https://ui-avatars.com/api/?name=${form.fullName}&background=10b981&color=fff`
-                  }
-                  alt="Doctor"
-                  className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
-                />
-                <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center cursor-pointer">
-                  <Camera className="text-white" size={28} />
-                </div>
-                <input
-                  type="file"
-                  accept="image/*"
-                  onChange={handleImageChange}
-                  className="absolute inset-0 opacity-0 cursor-pointer"
-                />
-              </div>
-              <div className="absolute -bottom-2 -right-2 bg-emerald-500 text-white p-2.5 rounded-2xl shadow-lg border-4 border-white">
-                <ShieldCheck size={18} strokeWidth={3} />
-              </div>
-            </div>
-
-            <div className="text-center md:text-left space-y-2">
-              <span className="text-[10px] font-black text-emerald-600 uppercase tracking-widest bg-emerald-50 px-3 py-1 rounded-full">
-                Active Practitioner
-              </span>
-              <h2 className="text-3xl font-bold text-slate-800 tracking-tight">
-                {form.fullName || "Loading..."}
-              </h2>
-              <p className="text-slate-400 font-medium flex items-center justify-center md:justify-start gap-2 italic">
-                <Mail size={14} className="text-emerald-500" /> {form.email}
-              </p>
-            </div>
+        <div className="bento-card p-6 sm:p-8 text-left">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <Field
+              icon={<User size={15} />}
+              label="Full Name"
+              name="fullName"
+              value={form.fullName || ""}
+              onChange={handleChange}
+            />
+            <Field
+              icon={<Mail size={15} />}
+              label="Email Address"
+              name="email"
+              value={form.email || ""}
+              disabled
+            />
+            <Field
+              icon={<GraduationCap size={15} />}
+              label="Medical Degree"
+              name="degree"
+              value={form.degree || ""}
+              onChange={handleChange}
+              placeholder="MBBS, MD"
+            />
+            <Field
+              icon={<Briefcase size={15} />}
+              label="Experience (Years)"
+              name="experience"
+              value={form.experience || ""}
+              onChange={handleChange}
+            />
+            <Field
+              icon={<IndianRupee size={15} />}
+              label="Consultation Fee (INR)"
+              name="consultationFee"
+              value={form.consultationFee || ""}
+              onChange={handleChange}
+            />
+            <Field
+              icon={<MapPin size={15} />}
+              label="Hospital / Clinic Address"
+              name="hospitalAddress"
+              value={form.hospitalAddress || ""}
+              onChange={handleChange}
+            />
           </div>
 
-          {/* Form Fields Grid */}
-          <div className="bg-white rounded-[2.5rem] border border-slate-100 p-8 md:p-10 shadow-sm">
-            <div className="flex items-center gap-3 mb-10 border-b border-slate-50 pb-6">
-              <div className="p-2 bg-slate-50 rounded-xl text-slate-400">
-                <Info size={20} />
-              </div>
-              <h3 className="text-lg font-bold text-slate-800 uppercase tracking-tighter">
-                Professional Information
-              </h3>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-10">
-              <Field
-                icon={<User size={18} />}
-                label="Full Name"
-                name="fullName"
-                value={form.fullName}
-                onChange={handleChange}
-              />
-              <Field
-                icon={<Mail size={18} />}
-                label="Email Address"
-                name="email"
-                value={form.email}
-                disabled
-              />
-              <Field
-                icon={<GraduationCap size={18} />}
-                label="Degree / Specialty"
-                name="degree"
-                value={form.degree}
-                onChange={handleChange}
-                placeholder="MBBS, MD Cardiology"
-              />
-              <Field
-                icon={<Briefcase size={18} />}
-                label="Total Experience"
-                name="experience"
-                value={form.experience}
-                onChange={handleChange}
-                placeholder="Number of years"
-              />
-              <Field
-                icon={<IndianRupee size={18} />}
-                label="Consultation Fee"
-                name="consultationFee"
-                value={form.consultationFee}
-                onChange={handleChange}
-              />
-              <Field
-                icon={<MapPin size={18} />}
-                label="Clinic / Hospital Address"
-                name="hospitalAddress"
-                value={form.hospitalAddress}
-                onChange={handleChange}
-              />
-            </div>
-
-            <div className="mt-10">
-              <label className="flex items-center gap-2 text-[10px] font-black text-slate-400 uppercase tracking-widest mb-3 ml-1">
-                Professional Biography
-              </label>
-              <textarea
-                name="description"
-                rows={4}
-                value={form.description}
-                onChange={handleChange}
-                placeholder="Write a brief overview of your medical practice..."
-                className="w-full rounded-[1.5rem] border border-slate-200 bg-slate-50/50 px-6 py-4 text-sm font-medium text-slate-700 focus:outline-none focus:ring-4 focus:ring-emerald-500/5 focus:bg-white focus:border-emerald-200 transition-all resize-none"
-              />
-            </div>
-
-            <div className="mt-12 flex justify-end">
-              <button
-                type="submit"
-                disabled={loading}
-                className="group flex items-center gap-3 px-10 py-4 rounded-2xl bg-gradient-to-r from-cyan-600 to-teal-500 text-white font-bold text-xs uppercase tracking-widest hover:bg-emerald-600 transition-all shadow-xl shadow-slate-200 hover:shadow-emerald-100 active:scale-95 disabled:opacity-50"
-              >
-                {loading ? (
-                  "Syncing..."
-                ) : (
-                  <>
-                    <Save size={18} className="group-hover:animate-bounce" />
-                    Update Profile
-                  </>
-                )}
-              </button>
-            </div>
+          <div className="mt-5">
+            <label className="font-mono text-[10px] font-bold text-stone-500 uppercase block mb-1.5">
+              Clinical Biography
+            </label>
+            <textarea
+              name="description"
+              rows={3}
+              value={form.description || ""}
+              onChange={handleChange}
+              placeholder="Summarize your specialization, procedures, and approach..."
+              className="w-full rounded-2xl border border-stone-200 bg-stone-50/70 focus:bg-white focus:border-[#0D5C57] px-4 py-3 text-xs font-medium text-stone-800 outline-none resize-none"
+            />
           </div>
-        </form>
-      </div>
+
+          <div className="mt-6 flex justify-end">
+            <button
+              type="submit"
+              disabled={loading}
+              className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-[#042F2E] hover:bg-[#0D5C57] text-white font-semibold text-xs transition cursor-pointer disabled:opacity-50"
+            >
+              <Save size={14} />
+              {loading ? "Saving..." : "Save Profile Changes"}
+            </button>
+          </div>
+        </div>
+      </form>
     </div>
   );
 };
 
 const Field = ({ icon, label, ...props }) => (
-  <div className="space-y-2 text-left">
-    <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">
+  <div className="space-y-1.5 text-left">
+    <label className="font-mono text-[10px] font-bold text-stone-500 uppercase block">
       {label}
     </label>
-    <div className="relative group">
-      <span className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-300 group-focus-within:text-emerald-500 transition-colors">
+    <div className="relative">
+      <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-400">
         {icon}
       </span>
       <input
         {...props}
-        className="w-full pl-12 pr-6 py-4 rounded-2xl border border-slate-100 bg-slate-50/50 text-sm font-semibold text-slate-700 focus:outline-none focus:ring-4 focus:ring-emerald-500/5 focus:bg-white focus:border-emerald-200 transition-all placeholder:text-slate-300 disabled:opacity-60 disabled:cursor-not-allowed"
+        className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-stone-200 bg-stone-50/70 focus:bg-white focus:border-[#0D5C57] text-xs font-semibold text-stone-800 outline-none disabled:opacity-60"
       />
     </div>
   </div>

@@ -5,155 +5,118 @@ import {
   Clock,
   Target,
   Award,
-  Users,
-  Activity,
   Globe,
   Sparkles,
   ChevronRight,
 } from "lucide-react";
-import Button from "../../components/atoms/PatientButton";
+import { Link } from "react-router-dom";
 
 const About = () => {
   const [showMore, setShowMore] = useState(false);
 
   return (
-    <section className="w-full min-h-screen pt-[16vh] pb-32 bg-white font-sans selection:bg-[#0097a7] selection:text-white relative overflow-hidden">
-      {/* Background Pattern - subtle technical vibe */}
-      <div
-        className="absolute inset-0 opacity-[0.03] pointer-events-none"
-        style={{
-          backgroundImage: `radial-gradient(#0097a7 1px, transparent 1px)`,
-          backgroundSize: "30px 30px",
-        }}
-      />
-
-      <div className="max-w-6xl mx-auto px-6 relative z-10">
-        {/* --- 01. HEADER: CLEAN & STRUCTURED --- */}
-        <header className="mb-20">
-          <div className="flex items-center gap-4 mb-6">
-            <div className="flex items-center gap-2">
-              <Sparkles size={14} className="text-[#0097a7]" />{" "}
-              {/* Icon ahiya add karyu che */}
-              <span className="text-[11px] font-black uppercase tracking-[0.4em] text-[#0097a7]">
-                Foundation & Vision
-              </span>
-            </div>
-          </div>
-          <h1 className="text-5xl md:text-7xl font-bold text-[#0097a7] tracking-tighter leading-[1.05]">
-            Engineering the future <br />
-            of <span className="text-[#0097a7] italic">patient care.</span>
+    <section className="w-full py-12 px-4 sm:px-6 lg:px-8">
+      <div className="max-w-7xl mx-auto space-y-6">
+        {/* Hero Bento Header */}
+        <header className="bento-card p-8 sm:p-12">
+          <span className="pill-badge">
+            <Sparkles size={12} /> Foundation &amp; Clinical Vision
+          </span>
+          <h1 className="font-display text-4xl sm:text-6xl font-semibold text-stone-950 tracking-tight leading-[1.04] mt-4">
+            Engineering the future of{" "}
+            <span className="italic text-[#0D5C57]">patient care.</span>
           </h1>
+          <p className="text-stone-600 text-base sm:text-lg max-w-2xl mt-4 leading-relaxed">
+            MEDIQ connects verified medical specialists with real-time digital health records and seamless AI triage referrals from MediLens AI.
+          </p>
         </header>
 
-        {/* --- 02. CORE CONTENT: TWO COLUMN SPLIT --- */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 lg:gap-24 items-center mb-8">
-          <div className="space-y-12">
-            <p className="text-slate-600 text-xl leading-relaxed font-medium">
-              MEDIQ operates as a high-fidelity healthcare ecosystem designed to
-              bridge the gap between advanced medical expertise and seamless
-              patient accessibility.
-            </p>
-
-            {/* Feature List */}
-            <div className="space-y-8">
+        {/* Core Two-Column Bento */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+          <div className="lg:col-span-7 bento-card p-8 flex flex-col justify-between space-y-8">
+            <div className="space-y-6">
               <SimpleFeatureItem
-                icon={<ShieldCheck className="text-[#0097a7]" size={22} />}
-                title="Data Integrity"
-                desc="AES-256 end-to-end encrypted medical records."
+                icon={<ShieldCheck className="text-[#0D5C57]" size={20} />}
+                title="Verified Practitioner Network"
+                desc="Every clinician passes license validation and specialty credential verification before accepting live bookings."
               />
               <SimpleFeatureItem
-                icon={<Clock className="text-[#0097a7]" size={22} />}
-                title="Real-time Availability"
-                desc="Instant synchronization with specialist schedules."
+                icon={<Clock className="text-[#0D5C57]" size={20} />}
+                title="Conflict-Free Real-Time Slots"
+                desc="Slot availability updates immediately upon booking across both MEDIQ and MediLens AI."
               />
               <SimpleFeatureItem
-                icon={<Globe className="text-[#0097a7]" size={22} />}
-                title="Global Standards"
-                desc="Adhering to international ISO & HIPAA protocols."
+                icon={<Globe className="text-[#0D5C57]" size={20} />}
+                title="Unified Diagnostic Context"
+                desc="Patients can attach read-only MediLens AI lab briefs straight to their doctor visit for faster clinical review."
               />
             </div>
 
-              <div className="pt-4">
-                <Button
-                  name={
-                    <div className="flex items-center gap-3">
-                      {showMore ? "Close Detailed View" : "Read Our Mission"}
-                      {showMore ? (
-                        <ChevronRight
-                          size={16}
-                          className="rotate-90 transition-transform duration-300"
-                        />
-                      ) : (
-                        <ArrowRight
-                          size={16}
-                          className="group-hover:translate-x-1 transition-transform"
-                        />
-                      )}
-                    </div>
-                  }
-                  className="!bg-[#0097a7] !text-white !py-5 !px-10 !rounded-xl !text-sm !font-black uppercase tracking-widest transition-all hover:bg-slate-900 hover:shadow-[0_20px_40px_rgba(0,151,167,0.3)] group border-none shadow-lg"
-                  click={() => setShowMore(!showMore)}
+            <div className="flex flex-wrap items-center gap-3 pt-4 border-t border-stone-100">
+              <button
+                type="button"
+                onClick={() => setShowMore(!showMore)}
+                className="inline-flex items-center gap-2 rounded-full bg-[#042F2E] hover:bg-[#0D5C57] text-white px-6 py-3 text-xs font-semibold transition cursor-pointer"
+              >
+                {showMore ? "Hide Clinical Mission" : "Read Clinical Mission"}
+                <ChevronRight
+                  size={15}
+                  className={`transition-transform ${showMore ? "rotate-90" : ""}`}
                 />
-              </div>
+              </button>
+              <Link
+                to="/specialization/All"
+                className="inline-flex items-center gap-2 rounded-full border border-stone-200 bg-stone-50 hover:bg-white text-stone-800 px-6 py-3 text-xs font-semibold transition"
+              >
+                Browse 15 Departments <ArrowRight size={14} />
+              </Link>
             </div>
+          </div>
 
-          {/* Right Image with Minimal Floating Card */}
-          <div className="relative">
-            <div className="overflow-hidden rounded-3xl border-8 border-slate-50 shadow-2xl">
+          <div className="lg:col-span-5 bento-card p-4 flex flex-col justify-between">
+            <div className="overflow-hidden rounded-3xl border border-stone-200/80 h-full min-h-[280px] relative">
               <img
                 src="/images/about.jpg"
-                alt="MEDIQ Facility"
-                className="w-full h-auto object-cover opacity-95 hover:scale-105 transition-transform duration-700"
+                alt="MEDIQ Clinical Care"
+                className="w-full h-full object-cover"
               />
-            </div>
-
-            <div className="absolute -bottom-10 -left-10 bg-[#0097a7] text-white p-10 rounded-3xl shadow-2xl hidden md:block">
-              <p className="text-5xl font-black tracking-tighter leading-none mb-2 italic">
-                06+
-              </p>
-              <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-600">
-                Years clinical trust
-              </p>
+              <div className="absolute bottom-4 left-4 right-4 rounded-2xl bg-[#042F2E]/90 backdrop-blur-md text-white p-4 border border-white/10">
+                <p className="font-display text-3xl font-semibold text-emerald-300 leading-none">
+                  15 Specialties • 45+ Doctors
+                </p>
+                <p className="font-mono text-[10px] uppercase tracking-wider text-stone-300 mt-1.5">
+                  Synchronized with MediLens AI Triage
+                </p>
+              </div>
             </div>
           </div>
         </div>
 
-        {/* --- 03. EXPANDABLE CONTENT --- */}
+        {/* Expandable Mission Bento */}
         {showMore && (
-          <div className="py-2 border-y border-slate-100 grid grid-cols-1 lg:grid-cols-2 gap-16 animate-in slide-in-from-bottom-10 duration-700">
-            <div className="space-y-6">
-              <div className="w-14 h-14 bg-cyan-50 rounded-2xl flex items-center justify-center">
-                <Target className="text-[#0097a7]" size={28} />
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div className="bento-card p-8 space-y-4">
+              <div className="w-11 h-11 rounded-2xl bg-teal-50 border border-teal-200 flex items-center justify-center text-[#0D5C57]">
+                <Target size={22} />
               </div>
-              <h3 className="text-3xl font-bold text-slate-900 tracking-tight uppercase">
-                Our Mission
+              <h3 className="font-display text-3xl font-semibold text-stone-950">
+                Our Clinical Mission
               </h3>
-              <p className="text-slate-500 leading-relaxed text-lg font-medium">
-                To empower every individual with immediate, expert medical
-                consultation. We are building a future where logistics never
-                stand in the way of recovery.
+              <p className="text-sm text-stone-600 leading-relaxed">
+                To eliminate diagnostic uncertainty by pairing plain-language lab &amp; imaging intelligence with immediate access to the right specialist.
               </p>
             </div>
 
-            <div className="bg-slate-50 p-12 rounded-[2.5rem] border border-slate-100 flex flex-col justify-between">
-              <div>
-                <div className="w-14 h-14 bg-white rounded-2xl flex items-center justify-center mb-8 shadow-sm">
-                  <Award className="text-[#0097a7]" size={28} />
-                </div>
-                <h3 className="text-2xl font-bold text-slate-900 mb-4 uppercase">
-                  Vetting Process
-                </h3>
-                <p className="text-slate-500 mb-8 text-sm leading-relaxed font-medium">
-                  Our multi-node vetting system ensures only top 5% of
-                  board-certified practitioners are onboarded to the platform.
-                </p>
+            <div className="bento-card p-8 bg-[#042F2E] text-white space-y-4 border-teal-900">
+              <div className="w-11 h-11 rounded-2xl bg-white/10 border border-white/15 flex items-center justify-center text-emerald-300">
+                <Award size={22} />
               </div>
-              <a
-                href="#"
-                className="flex items-center gap-2 text-xs font-black uppercase tracking-widest text-[#0097a7] hover:gap-4 transition-all"
-              >
-                Specialist Requirements <ArrowRight size={16} />
-              </a>
+              <h3 className="font-display text-3xl font-semibold text-white">
+                Practitioner Credentialing
+              </h3>
+              <p className="text-sm text-stone-300 leading-relaxed">
+                All listed specialists maintain verified medical council registrations, structured consultation limits, and electronic clinical record continuity.
+              </p>
             </div>
           </div>
         )}
@@ -163,34 +126,13 @@ const About = () => {
 };
 
 const SimpleFeatureItem = ({ icon, title, desc }) => (
-  <div className="flex items-start gap-6 group">
-    <div className="w-12 h-12 shrink-0 bg-slate-50 rounded-2xl flex items-center justify-center group-hover:bg-[#0097a7]/10 transition-colors border border-slate-100">
+  <div className="flex items-start gap-4">
+    <div className="w-11 h-11 shrink-0 rounded-2xl bg-[#042F2E]/5 border border-stone-200/80 flex items-center justify-center">
       {icon}
     </div>
     <div>
-      <h4 className="text-sm font-black text-slate-900 uppercase tracking-wider mb-1">
-        {title}
-      </h4>
-      <p className="text-sm text-slate-500 font-medium leading-relaxed">
-        {desc}
-      </p>
-    </div>
-  </div>
-);
-
-const StatBlock = ({ icon, value, label }) => (
-  <div className="space-y-4">
-    <div className="flex items-center gap-2 text-[#0097a7]">
-      {icon}
-      <span className="h-[1px] w-4 bg-slate-100"></span>
-    </div>
-    <div>
-      <p className="text-5xl font-bold text-slate-900 tracking-tighter mb-1">
-        {value}
-      </p>
-      <p className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">
-        {label}
-      </p>
+      <h4 className="text-sm font-bold text-stone-950">{title}</h4>
+      <p className="text-xs text-stone-600 leading-relaxed mt-1">{desc}</p>
     </div>
   </div>
 );

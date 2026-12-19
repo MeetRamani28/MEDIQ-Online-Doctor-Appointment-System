@@ -3,14 +3,9 @@ import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { getDoctorDashboard } from "../../features/doctor/doctorThunks";
 import { completeAppointment } from "../../features/appointments/appointmentThunks";
-import {
-  clearAppointmentError,
-  clearAppointmentSuccess,
-} from "../../features/appointments/appointmentSlice";
-import { clearDoctorError } from "../../features/doctor/doctorSlice";
+import { clearAppointmentSuccess } from "../../features/appointments/appointmentSlice";
 import {
   Calendar,
-  User,
   X,
   Stethoscope,
   FileEdit,
@@ -20,6 +15,7 @@ import {
   AlertCircle,
   ChevronLeft,
   ChevronRight,
+  CalendarClock,
 } from "lucide-react";
 import { Ripples } from "ldrs/react";
 import { toast, ToastContainer } from "react-toastify";
@@ -29,52 +25,51 @@ import "ldrs/react/Ripples.css";
 const AppointmentCard = ({ appointment, onCompleteClick }) => {
   const date = new Date(appointment.appointmentDate).toLocaleDateString(
     "en-GB",
-    {
-      day: "numeric",
-      month: "short",
-      year: "numeric",
-    },
+    { day: "numeric", month: "short", year: "numeric" },
   );
+  const initials = (appointment.user?.fullName || "PT")
+    .split(" ")
+    .map((p) => p[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
 
   return (
-    <div className="bg-white rounded-3xl border border-slate-100 p-5 md:p-6 transition-all duration-200 hover:shadow-md hover:border-emerald-100 group">
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
+    <div className="bento-card p-5 sm:p-6">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex items-center gap-4 text-left">
-          <div className="w-12 h-12 rounded-2xl bg-slate-50 flex items-center justify-center text-slate-400 group-hover:bg-emerald-50 group-hover:text-emerald-500 transition-colors">
-            <User size={24} />
+          <div className="w-12 h-12 rounded-2xl bg-[#042F2E] text-white font-mono text-xs font-bold flex items-center justify-center shrink-0">
+            {initials}
           </div>
-          <div className="text-left">
-            <h3 className="font-bold text-slate-800 tracking-tight">
-              {appointment.user?.fullName || "Private Patient"}
+          <div>
+            <h3 className="text-base font-bold text-stone-950 capitalize">
+              {appointment.user?.fullName || "Registered Patient"}
             </h3>
-            <div className="flex items-center gap-3 mt-1 text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+            <p className="text-xs text-stone-500">
+              {appointment.user?.email || "Synced via MEDIQ"}
+            </p>
+            <div className="flex flex-wrap items-center gap-3 mt-1.5 font-mono text-[11px] font-semibold text-stone-600">
               <span className="flex items-center gap-1">
-                <Calendar size={12} className="text-emerald-500" /> {date}
+                <Calendar size={12} className="text-[#0D5C57]" /> {date}
               </span>
-              <span className="w-1 h-1 bg-slate-200 rounded-full" />
               <span className="flex items-center gap-1">
-                <Clock size={12} className="text-emerald-500" />{" "}
+                <Clock size={12} className="text-[#0D5C57]" />{" "}
                 {appointment.appointmentTime}
               </span>
             </div>
           </div>
         </div>
 
-        <div className="flex items-center justify-between md:justify-end gap-6">
-          <span
-            className={`text-[9px] font-black px-3 py-1 rounded-full uppercase tracking-widest ${
-              appointment.status === "CONFIRMED"
-                ? "bg-emerald-50 text-emerald-600"
-                : "bg-slate-100 text-slate-500"
-            }`}
-          >
+        <div className="flex items-center justify-between md:justify-end gap-4">
+          <span className="rounded-full border border-amber-200 bg-amber-50 px-3 py-1 font-mono text-[10px] font-bold uppercase text-amber-800">
             {appointment.status}
           </span>
           <button
+            type="button"
             onClick={() => onCompleteClick(appointment)}
-            className="flex items-center gap-2 px-6 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:text-slate-800 transition-all active:scale-95 shadow-sm"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#042F2E] hover:bg-[#0D5C57] text-white text-xs font-semibold transition cursor-pointer shadow-sm"
           >
-            <CheckCircle size={14} /> Complete
+            <CheckCircle size={14} /> Complete Case
           </button>
         </div>
       </div>
@@ -82,7 +77,6 @@ const AppointmentCard = ({ appointment, onCompleteClick }) => {
   );
 };
 
-// ... CompleteModal component remains same as your previous code ...
 const CompleteModal = ({ onClose, onSubmit, loading }) => {
   const [form, setForm] = useState({
     symptoms: "",
@@ -95,45 +89,47 @@ const CompleteModal = ({ onClose, onSubmit, loading }) => {
     setForm({ ...form, [e.target.name]: e.target.value });
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/30 backdrop-blur-[2px] p-4">
-      {/* મોડલની વિડ્થ નાની કરી (max-w-md) અને હાઈટ ફિક્સ કરી */}
-      <div className="bg-white w-full max-w-md rounded-3xl shadow-2xl flex flex-col border border-slate-100 animate-in zoom-in-95 duration-200 overflow-hidden">
-        {/* Header - Fixed */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-50 bg-white">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-950/50 backdrop-blur-xs p-4">
+      <div className="bento-card w-full max-w-lg overflow-hidden">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-stone-100">
           <div className="flex items-center gap-3">
-            <div className="p-2 bg-emerald-50 rounded-xl text-emerald-600">
+            <div className="p-2 bg-[#042F2E]/5 rounded-xl text-[#0D5C57]">
               <FileEdit size={18} />
             </div>
-            <h2 className="text-base font-bold text-slate-800 tracking-tight">
-              Finalize Case
-            </h2>
+            <div>
+              <h2 className="font-display text-2xl font-semibold text-stone-950">
+                Finalize Consultation
+              </h2>
+              <p className="text-xs text-stone-500">
+                Save clinical record &amp; mark appointment completed
+              </p>
+            </div>
           </div>
           <button
+            type="button"
             onClick={onClose}
-            className="p-1.5 hover:bg-slate-100 rounded-full text-slate-400 transition-colors"
+            className="p-2 hover:bg-stone-100 rounded-full text-stone-500 cursor-pointer"
           >
-            <X size={18} />
+            <X size={16} />
           </button>
         </div>
 
-        {/* Form Body - Scrollable Area */}
         <form
           onSubmit={(e) => {
             e.preventDefault();
             onSubmit(form);
           }}
-          className="flex flex-col"
         >
-          <div className="p-6 space-y-5 max-h-[400px] overflow-y-auto custom-scrollbar text-left">
+          <div className="p-6 space-y-4 max-h-[420px] overflow-y-auto text-left">
             {[
-              { name: "symptoms", label: "Symptoms", icon: Activity },
-              { name: "diagnosis", label: "Diagnosis", icon: Stethoscope },
-              { name: "prescription", label: "Prescription", icon: FileEdit },
-              { name: "doctorNotes", label: "Doctor Notes", icon: AlertCircle },
+              { name: "symptoms", label: "Presenting Symptoms", icon: Activity },
+              { name: "diagnosis", label: "Clinical Impression", icon: Stethoscope },
+              { name: "prescription", label: "Prescription / Plan", icon: FileEdit },
+              { name: "doctorNotes", label: "Doctor Follow-up Notes", icon: AlertCircle },
             ].map(({ name, label, icon: Icon }) => (
               <div key={name} className="space-y-1.5">
-                <label className="flex items-center gap-2 text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">
-                  <Icon size={12} className="text-emerald-500" /> {label}
+                <label className="flex items-center gap-1.5 font-mono text-[10px] font-bold text-stone-500 uppercase">
+                  <Icon size={12} className="text-[#0D5C57]" /> {label}
                 </label>
                 <textarea
                   name={name}
@@ -141,28 +137,27 @@ const CompleteModal = ({ onClose, onSubmit, loading }) => {
                   onChange={handleChange}
                   required
                   rows={2}
-                  className="w-full resize-none rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-2.5 text-sm font-medium text-slate-700 focus:outline-none focus:ring-4 focus:ring-emerald-500/5 focus:bg-white focus:border-emerald-300 transition-all placeholder:text-slate-300"
+                  className="w-full resize-none rounded-xl border border-stone-200 bg-stone-50/70 focus:bg-white focus:border-[#0D5C57] px-3.5 py-2.5 text-xs font-medium text-stone-800 outline-none"
                   placeholder={`Enter ${label.toLowerCase()}...`}
                 />
               </div>
             ))}
           </div>
 
-          {/* Footer Actions - Fixed at bottom */}
-          <div className="p-5 bg-slate-50/50 border-t border-slate-100 flex gap-3">
+          <div className="px-6 py-4 bg-stone-50/80 border-t border-stone-100 flex items-center justify-end gap-2.5">
             <button
               type="button"
               onClick={onClose}
-              className="flex-1 py-2.5 rounded-xl font-bold text-[11px] uppercase tracking-wider text-slate-500 hover:text-slate-700 hover:bg-slate-100 transition-all"
+              className="px-4 py-2 rounded-full border border-stone-200 bg-white text-xs font-semibold text-stone-700 cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={loading}
-              className="flex-[2] py-2.5 rounded-xl bg-emerald-600 text-white font-bold text-[11px] uppercase tracking-wider hover:bg-slate-900 shadow-lg shadow-slate-200 transition-all disabled:opacity-50"
+              className="px-5 py-2 rounded-full bg-[#042F2E] hover:bg-[#0D5C57] text-white text-xs font-semibold cursor-pointer disabled:opacity-50"
             >
-              {loading ? "Saving..." : "Save Record"}
+              {loading ? "Saving..." : "Save Medical Record"}
             </button>
           </div>
         </form>
@@ -174,17 +169,13 @@ const CompleteModal = ({ onClose, onSubmit, loading }) => {
 const DoctorAppointment = () => {
   const dispatch = useDispatch();
   const { dashboard, loading } = useSelector((s) => s.doctor);
-  const {
-    loading: actionLoading,
-    successMessage,
-    error: apptError,
-  } = useSelector((s) => s.appointment);
+  const { loading: actionLoading, successMessage } = useSelector(
+    (s) => s.appointment,
+  );
 
   const [selectedAppointment, setSelectedAppointment] = useState(null);
-
-  // Pagination State
   const [currentPage, setCurrentPage] = useState(1);
-  const itemsPerPage = 5;
+  const itemsPerPage = 6;
 
   useEffect(() => {
     dispatch(getDoctorDashboard());
@@ -201,106 +192,99 @@ const DoctorAppointment = () => {
 
   if (loading) {
     return (
-      <div className="flex flex-col items-center justify-center h-[70vh] gap-3">
-        <Ripples size={60} speed={2} color="#10b981" />
-        <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest animate-pulse">
-          Fetching Appointments
+      <div className="bento-card flex flex-col items-center justify-center h-[55vh] gap-3">
+        <Ripples size={52} speed={2} color="#042F2E" />
+        <span className="font-mono text-[11px] font-bold text-stone-500 uppercase tracking-widest animate-pulse">
+          Loading schedule...
         </span>
       </div>
     );
   }
 
   const appointments = dashboard?.upcomingAppointments || [];
-
-  // Pagination Logic
-  const totalPages = Math.ceil(appointments.length / itemsPerPage);
-  const indexOfLastItem = currentPage * itemsPerPage;
-  const indexOfFirstItem = indexOfLastItem - itemsPerPage;
-  const currentItems = appointments.slice(indexOfFirstItem, indexOfLastItem);
+  const totalPages = Math.max(1, Math.ceil(appointments.length / itemsPerPage));
+  const currentItems = appointments.slice(
+    (currentPage - 1) * itemsPerPage,
+    currentPage * itemsPerPage,
+  );
 
   return (
-    <div className="min-h-screen bg-[#F9FAFB] p-6 md:p-10">
+    <div className="space-y-6">
       <ToastContainer position="top-right" autoClose={2000} hideProgressBar />
 
-      <div className="max-w-4xl mx-auto">
-        <header className="mb-10 flex flex-col sm:flex-row sm:items-end justify-between gap-4 text-left">
-          <div className="text-left">
-            <h1 className="text-2xl font-bold text-slate-900 tracking-tight">
-              Consultation Queue
-            </h1>
-            <p className="text-sm text-slate-500 font-medium mt-1">
-              Review and manage your daily patient schedule
+      <header className="bento-card p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-left">
+        <div>
+          <span className="pill-badge">
+            <CalendarClock size={12} /> Active Consultations
+          </span>
+          <h1 className="font-display text-3xl sm:text-4xl font-semibold text-stone-950 mt-2.5 tracking-tight">
+            Consultation{" "}
+            <span className="italic text-[#0D5C57]">Queue</span>
+          </h1>
+          <p className="text-sm text-stone-500 mt-1">
+            Manage upcoming patient visits and attach clinical summaries.
+          </p>
+        </div>
+        <span className="self-start sm:self-auto rounded-full bg-[#042F2E] text-white px-4 py-1.5 font-mono text-xs font-semibold">
+          {appointments.length} Upcoming
+        </span>
+      </header>
+
+      <div className="space-y-4">
+        {currentItems.length ? (
+          <>
+            {currentItems.map((appt) => (
+              <AppointmentCard
+                key={appt._id}
+                appointment={appt}
+                onCompleteClick={setSelectedAppointment}
+              />
+            ))}
+
+            {totalPages > 1 && (
+              <div className="flex items-center justify-center gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setCurrentPage((p) => Math.max(p - 1, 1))}
+                  disabled={currentPage === 1}
+                  className="p-2 rounded-full bg-white border border-stone-200 text-stone-600 disabled:opacity-40 cursor-pointer"
+                >
+                  <ChevronLeft size={16} />
+                </button>
+                {[...Array(totalPages)].map((_, i) => (
+                  <button
+                    key={i}
+                    type="button"
+                    onClick={() => setCurrentPage(i + 1)}
+                    className={`w-9 h-9 rounded-full text-xs font-bold border cursor-pointer ${
+                      currentPage === i + 1
+                        ? "bg-[#042F2E] text-white border-[#042F2E]"
+                        : "bg-white text-stone-600 border-stone-200"
+                    }`}
+                  >
+                    {i + 1}
+                  </button>
+                ))}
+                <button
+                  type="button"
+                  onClick={() => setCurrentPage((p) => Math.min(p + 1, totalPages))}
+                  disabled={currentPage === totalPages}
+                  className="p-2 rounded-full bg-white border border-stone-200 text-stone-600 disabled:opacity-40 cursor-pointer"
+                >
+                  <ChevronRight size={16} />
+                </button>
+              </div>
+            )}
+          </>
+        ) : (
+          <div className="bento-card py-20 text-center">
+            <Calendar size={36} className="mx-auto text-stone-300 mb-3" />
+            <p className="text-sm font-bold text-stone-800">No Upcoming Appointments</p>
+            <p className="text-xs text-stone-500 mt-1">
+              Your upcoming patient consultation schedule is currently clear.
             </p>
           </div>
-          <div className="px-4 py-2 bg-white rounded-xl border border-slate-100 shadow-sm flex items-center gap-2">
-            <div className="w-2 h-2 bg-emerald-500 rounded-full animate-ping" />
-            <span className="text-xs font-bold text-slate-600 uppercase tracking-tight">
-              {appointments.length} Total
-            </span>
-          </div>
-        </header>
-
-        <div className="space-y-4">
-          {currentItems.length ? (
-            <>
-              {currentItems.map((appt) => (
-                <AppointmentCard
-                  key={appt._id}
-                  appointment={appt}
-                  onCompleteClick={setSelectedAppointment}
-                />
-              ))}
-
-              {/* Pagination UI */}
-              {totalPages > 1 && (
-                <div className="flex items-center justify-center gap-4 mt-10">
-                  <button
-                    onClick={() =>
-                      setCurrentPage((prev) => Math.max(prev - 1, 1))
-                    }
-                    disabled={currentPage === 1}
-                    className="p-2 rounded-xl bg-white border border-slate-200 text-slate-600 disabled:opacity-30 hover:bg-slate-50 transition-all shadow-sm"
-                  >
-                    <ChevronLeft size={20} />
-                  </button>
-
-                  <div className="flex items-center gap-2">
-                    {[...Array(totalPages)].map((_, i) => (
-                      <button
-                        key={i}
-                        onClick={() => setCurrentPage(i + 1)}
-                        className={`w-10 h-10 rounded-xl text-xs font-bold transition-all shadow-sm ${
-                          currentPage === i + 1
-                            ? "bg-emerald-500 text-white border-emerald-500"
-                            : "bg-white text-slate-600 border border-slate-200 hover:border-emerald-200"
-                        }`}
-                      >
-                        {i + 1}
-                      </button>
-                    ))}
-                  </div>
-
-                  <button
-                    onClick={() =>
-                      setCurrentPage((prev) => Math.min(prev + 1, totalPages))
-                    }
-                    disabled={currentPage === totalPages}
-                    className="p-2 rounded-xl bg-white border border-slate-200 text-slate-600 disabled:opacity-30 hover:bg-slate-50 transition-all shadow-sm"
-                  >
-                    <ChevronRight size={20} />
-                  </button>
-                </div>
-              )}
-            </>
-          ) : (
-            <div className="py-20 text-center bg-white rounded-4xl border border-dashed border-slate-200">
-              <Calendar size={40} className="mx-auto text-slate-100 mb-3" />
-              <p className="text-slate-400 text-sm font-medium italic">
-                No pending appointments found.
-              </p>
-            </div>
-          )}
-        </div>
+        )}
       </div>
 
       {selectedAppointment && (

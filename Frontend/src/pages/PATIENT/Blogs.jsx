@@ -1,23 +1,23 @@
 import React, { useState } from "react";
-import { ArrowRight, Clock, Calendar, BookOpen } from "lucide-react";
+import { ArrowRight, Clock, Calendar, BookOpen, X } from "lucide-react";
 
 const blogs = [
   {
     id: 1,
-    title: "The Importance of Regular Health Checkups",
+    title: "The Importance of Regular Preventive Health Panels",
     description:
-      "Regular health checkups can help you catch potential health issues early and ensure you're staying on top of your well-being. Learn how routine visits can save your life.",
+      "Routine blood chemistry and lipid panels identify silent metabolic drift years before symptoms surface. Learn how annual reviews safeguard cardiovascular and renal health.",
     image:
-      "https://images.unsplash.com/photo-1579684385127-1ef15d508118?auto=format&fit=crop&q=80&w=800", // UPDATED
+      "https://images.unsplash.com/photo-1579684385127-1ef15d508118?auto=format&fit=crop&q=80&w=800",
     category: "Preventive Care",
     date: "May 12, 2026",
     readTime: "5 min read",
   },
   {
     id: 2,
-    title: "How to Book Doctor Appointments Online with MEDIQ",
+    title: "How to Book Verified Specialists Online with MEDIQ",
     description:
-      "Booking your doctor's appointment online has never been easier with MEDIQ. This guide walks you through how to find the right doctor and schedule appointments.",
+      "Browse specialists by medical department, view live conflict-free slot calendars, and connect your MediLens AI lab report share link directly to your booking.",
     image:
       "https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&q=80&w=800",
     category: "Guide",
@@ -26,9 +26,9 @@ const blogs = [
   },
   {
     id: 3,
-    title: "Top 5 Questions to Ask During Your Doctor Appointment",
+    title: "Top 5 Questions to Ask During Your Doctor Visit",
     description:
-      "Maximize the value of your doctor's visit by asking the right questions. Ensure you understand your diagnosis, treatment plan, and next steps perfectly.",
+      "Prepare effectively for your consultation by focusing on target lab ranges, follow-up timelines, medication interactions, and lifestyle adjustments.",
     image:
       "https://images.unsplash.com/photo-1516549655169-df83a0774514?auto=format&fit=crop&q=80&w=800",
     category: "Consultation",
@@ -37,31 +37,31 @@ const blogs = [
   },
   {
     id: 4,
-    title: "Telemedicine: Healthcare from the Comfort of Your Home",
+    title: "Understanding HbA1c, Fasting Glucose, and Metabolic Risk",
     description:
-      "With Telemedicine, you no longer need to leave your home to consult with your doctor. Learn about the benefits of virtual visits and how they work effectively.",
+      "A single fasting glucose reading tells only part of the story. Discover why 90-day HbA1c averages help endocrinologists tailor early metabolic interventions.",
     image:
       "https://images.unsplash.com/photo-1584982751601-97dcc096659c?auto=format&fit=crop&q=80&w=800",
-    category: "Tech",
+    category: "Endocrinology",
     date: "May 05, 2026",
     readTime: "5 min read",
   },
   {
     id: 5,
-    title: "10 Signs You Should See a Doctor Immediately",
+    title: "Recognizing Urgent Lab & Radiology Warning Flags",
     description:
-      "While some symptoms can be managed at home, others may require immediate medical attention. Learn the warning signs that should never be ignored.",
+      "Learn which critical findings—from chest imaging abnormalities to marked electrolyte shifts—merit prompt same-day clinical evaluation.",
     image:
-      "https://images.unsplash.com/photo-1581595220892-b0739db3ba8c?auto=format&fit=crop&q=80&w=800", // Emergency/Urgent Care focus
+      "https://images.unsplash.com/photo-1581595220892-b0739db3ba8c?auto=format&fit=crop&q=80&w=800",
     category: "Urgent Care",
     date: "May 01, 2026",
     readTime: "7 min read",
   },
   {
     id: 6,
-    title: "How to Choose the Right Doctor for Your Needs",
+    title: "Choosing the Right Specialist for Lab Abnormalities",
     description:
-      "Choosing the right doctor is crucial for your health journey. This article provides tips on how to select a provider that fits your specific needs on MEDIQ.",
+      "Elevated creatinine, thyroid shifts, or persistent anemia each point toward focused clinical specialties. See how multi-modal triage speeds up care.",
     image:
       "https://images.unsplash.com/photo-1622253692010-333f2da6031d?auto=format&fit=crop&q=80&w=800",
     category: "Insights",
@@ -70,20 +70,20 @@ const blogs = [
   },
   {
     id: 7,
-    title: "The Future of AI in Modern Medical Diagnosis",
+    title: "Clinical AI as a Co-Pilot for Diagnostic Preparedness",
     description:
-      "AI is revolutionizing how we detect diseases. Explore how machine learning models are assisting doctors in providing more accurate diagnoses than ever before.",
+      "How structured biomarker audits and plain-language explanations empower patients without replacing licensed medical judgment.",
     image:
-      "https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&q=80&w=800", // UPDATED
-    category: "Tech",
+      "https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&q=80&w=800",
+    category: "Clinical AI",
     date: "April 25, 2026",
     readTime: "8 min read",
   },
   {
     id: 8,
-    title: "Mental Health: Breaking the Stigma in 2026",
+    title: "Mental Health, Sleep Architecture, and Systemic Wellness",
     description:
-      "Prioritizing your mind is as important as your body. We discuss effective ways to manage stress and why seeking help is a sign of ultimate strength.",
+      "Sleep quality and chronic stress measurably shape cortisol, blood pressure, and inflammatory panels.",
     image:
       "https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?auto=format&fit=crop&q=80&w=800",
     category: "Wellness",
@@ -92,120 +92,22 @@ const blogs = [
   },
   {
     id: 9,
-    title: "Nutritional Habits for a Stronger Immune System",
+    title: "Nutritional Iron, Vitamin B12, and Hemoglobin Recovery",
     description:
-      "What you eat directly impacts your ability to fight infections. Discover the superfoods that can give your immune system the boost it needs this season.",
+      "Practical dietary strategies paired with hematology follow-up to restore optimal energy and blood counts.",
     image:
       "https://images.unsplash.com/photo-1490645935967-10de6ba17061?auto=format&fit=crop&q=80&w=800",
     category: "Nutrition",
-    date: "April 20, 2026",
-    readTime: "5 min read",
-  },
-  {
-    id: 10,
-    title: "The Role of Wearable Tech in Heart Health",
-    description:
-      "From smartwatches to rings, wearable tech is tracking our vitals 24/7. Learn how to interpret your heart rate variability and sleep data for better health.",
-    image:
-      "https://images.unsplash.com/photo-1510017803434-a899398421b3?auto=format&fit=crop&q=80&w=800", // UPDATED
-    category: "Tech",
     date: "April 18, 2026",
-    readTime: "6 min read",
-  },
-  {
-    id: 11,
-    title: "Understanding Childhood Vaccinations: A Parent's Guide",
-    description:
-      "Vaccinations are the first line of defense for your child. We answer common questions parents have about schedules, safety, and long-term benefits.",
-    image:
-      "https://images.unsplash.com/photo-1584036561566-baf8f5f1b144?auto=format&fit=crop&q=80&w=800",
-    category: "Pediatrics",
-    date: "April 15, 2026",
-    readTime: "9 min read",
-  },
-  {
-    id: 12,
-    title: "Sleep Hygiene: 7 Tips for a Restful Night",
-    description:
-      "Poor sleep affects everything from productivity to heart health. Try these scientifically proven methods to fall asleep faster and stay asleep longer.",
-    image:
-      "https://images.unsplash.com/photo-1541781774459-bb2af2f05b55?auto=format&fit=crop&q=80&w=800", // Restful/Sleep focus
-    category: "Wellness",
-    date: "April 12, 2026",
-    readTime: "4 min read",
-  },
-  {
-    id: 13,
-    title: "Managing Chronic Back Pain without Surgery",
-    description:
-      "Back pain is the leading cause of disability worldwide. Explore non-invasive treatments, physiotherapy, and lifestyle changes to reclaim your mobility.",
-    image:
-      "https://images.unsplash.com/photo-1597452485669-2c7bb5fef90d?auto=format&fit=crop&q=80&w=800", // Physiotherapy/Back focus
-    category: "Physiotherapy",
-    date: "April 10, 2026",
-    readTime: "7 min read",
-  },
-  {
-    id: 14,
-    title: "The Impact of Blue Light on Your Vision",
-    description:
-      "In a digital-first world, our eyes are constantly strained. Discover how to protect your vision from screen fatigue and the benefits of the 20-20-20 rule.",
-    image:
-      "https://images.unsplash.com/photo-1516733725897-1aa73b87c8e8?auto=format&fit=crop&q=80&w=800", // Ophthalmology/Eye focus
-    category: "Ophthalmology",
-    date: "April 08, 2026",
     readTime: "5 min read",
-  },
-  {
-    id: 15,
-    title: "Yoga for Stress Management: A Beginner's Flow",
-    description:
-      "You don't need to be flexible to start yoga. Learn five simple poses that can lower your cortisol levels and help you find peace in a busy day.",
-    image:
-      "https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?auto=format&fit=crop&q=80&w=800",
-    category: "Wellness",
-    date: "April 05, 2026",
-    readTime: "6 min read",
-  },
-  {
-    id: 16,
-    title: "Diabetes Management in the Modern Era",
-    description:
-      "New glucose monitors and insulin pumps are changing lives. Stay updated on the latest technology and dietary plans for effective diabetes control.",
-    image:
-      "https://images.unsplash.com/photo-1551076805-e1869033e561?auto=format&fit=crop&q=80&w=800",
-    category: "Internal Medicine",
-    date: "April 02, 2026",
-    readTime: "8 min read",
-  },
-  {
-    id: 17,
-    title: "The Science of Hydration: More Than Just Water",
-    description:
-      "Are you drinking enough? We dive into the science of electrolytes and why proper hydration is essential for brain function and joint health.",
-    image:
-      "https://images.unsplash.com/photo-1548839140-29a749e1cf4d?auto=format&fit=crop&q=80&w=800", // UPDATED
-    category: "Nutrition",
-    date: "March 30, 2026",
-    readTime: "4 min read",
-  },
-  {
-    id: 18,
-    title: "Preparing for Surgery: What You Need to Know",
-    description:
-      "Anxiety before surgery is normal. This checklist helps you prepare physically and mentally for your procedure and the recovery phase that follows.",
-    image:
-      "https://images.unsplash.com/photo-1551076805-e1869033e561?auto=format&fit=crop&q=80&w=800",
-    category: "Surgery",
-    date: "March 28, 2026",
-    readTime: "10 min read",
   },
 ];
+
 const Blogs = () => {
   const [currentPage, setCurrentPage] = useState(1);
+  const [activeArticle, setActiveArticle] = useState(null);
   const blogsPerPage = 6;
 
-  // Pagination Logic
   const indexOfLastBlog = currentPage * blogsPerPage;
   const indexOfFirstBlog = indexOfLastBlog - blogsPerPage;
   const currentBlogs = blogs.slice(indexOfFirstBlog, indexOfLastBlog);
@@ -217,95 +119,137 @@ const Blogs = () => {
   };
 
   return (
-    <section className="w-full min-h-screen pt-[16vh] pb-24 bg-[#F8FAFB] font-sans selection:bg-[#0097a7] selection:text-white">
-      {/* --- HEADER --- */}
-      <div className="max-w-7xl mx-auto px-6 mb-20">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 border-l-4 border-[#0097a7] pl-8">
-          <div className="max-w-2xl">
-            <h1 className="text-5xl md:text-7xl font-black text-slate-900 tracking-tighter leading-none mb-4">
-              HEALTH <span className="text-[#0097a7]">INSIGHTS.</span>
+    <section className="w-full py-12 px-4 sm:px-6 lg:px-8">
+      <div className="max-w-7xl mx-auto space-y-8">
+        <header className="bento-card p-8 sm:p-10 flex flex-col md:flex-row md:items-end justify-between gap-6">
+          <div>
+            <span className="pill-badge">
+              <BookOpen size={12} /> Patient Knowledge Library
+            </span>
+            <h1 className="font-display text-4xl sm:text-6xl font-semibold text-stone-950 tracking-tight mt-3">
+              Clinical{" "}
+              <span className="italic text-[#0D5C57]">Insights</span>
             </h1>
-            <p className="text-slate-500 text-lg font-medium">
-              Expert medical knowledge, simplified for your everyday wellness.
+            <p className="text-stone-600 text-sm sm:text-base mt-2 max-w-xl">
+              Evidence-based guides on preventive blood panels, specialist triage, and consultation readiness.
             </p>
           </div>
-          <div className="hidden md:block">
-            <div className="flex items-center gap-2 px-4 py-2 bg-white rounded-2xl border border-slate-100 shadow-sm text-xs font-bold text-slate-400 uppercase tracking-widest">
-              <BookOpen size={14} className="text-[#0097a7]" /> {blogs.length}{" "}
-              Articles Published
-            </div>
-          </div>
-        </div>
-      </div>
+          <span className="rounded-full border border-stone-200 bg-stone-50 px-4 py-2 font-mono text-xs font-semibold text-stone-700 self-start md:self-auto">
+            {blogs.length} Verified Briefs
+          </span>
+        </header>
 
-      {/* --- BLOG GRID --- */}
-      <div className="max-w-7xl mx-auto px-6">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {currentBlogs.map((blog) => (
             <article
               key={blog.id}
-              className="group bg-white rounded-[2.5rem] border border-slate-100 overflow-hidden transition-all duration-500 hover:shadow-[0_30px_60px_rgba(0,151,167,0.1)] hover:-translate-y-2 flex flex-col h-full"
+              onClick={() => setActiveArticle(blog)}
+              className="bento-card overflow-hidden flex flex-col h-full cursor-pointer group"
             >
-              <div className="relative h-64 overflow-hidden">
+              <div className="relative h-52 overflow-hidden bg-stone-100">
                 <img
                   src={blog.image}
                   alt={blog.title}
-                  className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+                  className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                 />
-                <div className="absolute top-6 left-6">
-                  <span className="px-4 py-1.5 bg-white/90 backdrop-blur-md rounded-xl text-[10px] font-black uppercase tracking-widest text-[#0097a7] shadow-sm">
-                    {blog.category}
-                  </span>
-                </div>
+                <span className="absolute top-4 left-4 rounded-full bg-white/95 backdrop-blur-sm px-3 py-1 font-mono text-[10px] font-bold uppercase text-[#042F2E]">
+                  {blog.category}
+                </span>
               </div>
 
-              <div className="p-8 flex flex-col flex-grow">
-                <div className="flex items-center gap-4 text-slate-400 text-[10px] font-bold uppercase tracking-widest mb-4">
-                  <div className="flex items-center gap-1.5">
-                    <Calendar size={12} className="text-[#0097a7]" />{" "}
-                    {blog.date}
+              <div className="p-6 flex flex-col flex-grow justify-between">
+                <div>
+                  <div className="flex items-center gap-4 font-mono text-[10px] text-stone-500 font-semibold uppercase mb-3">
+                    <span className="flex items-center gap-1">
+                      <Calendar size={11} className="text-[#0D5C57]" /> {blog.date}
+                    </span>
+                    <span className="flex items-center gap-1">
+                      <Clock size={11} className="text-[#0D5C57]" /> {blog.readTime}
+                    </span>
                   </div>
-                  <div className="flex items-center gap-1.5">
-                    <Clock size={12} className="text-[#0097a7]" />{" "}
-                    {blog.readTime}
-                  </div>
+                  <h3 className="text-lg font-bold text-stone-950 leading-snug mb-2 group-hover:text-[#0D5C57] transition-colors">
+                    {blog.title}
+                  </h3>
+                  <p className="text-xs text-stone-600 leading-relaxed line-clamp-3">
+                    {blog.description}
+                  </p>
                 </div>
 
-                <h3 className="text-2xl font-bold text-slate-900 leading-tight mb-4 tracking-tight group-hover:text-[#0097a7] transition-colors">
-                  {blog.title}
-                </h3>
-
-                <p className="text-slate-500 text-sm leading-relaxed line-clamp-3 mb-8 font-medium">
-                  {blog.description}
-                </p>
-
-                <div className="mt-auto pt-6 border-t border-slate-50 flex items-center justify-between">
-                  <button className="flex items-center gap-2 text-[#0097a7] font-black text-xs uppercase tracking-widest group-hover:gap-4 transition-all">
-                    Read Article <ArrowRight size={16} />
-                  </button>
+                <div className="mt-5 pt-4 border-t border-stone-100 flex items-center justify-between">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#042F2E]">
+                    Read Brief <ArrowRight size={14} className="group-hover:translate-x-1 transition-transform" />
+                  </span>
                 </div>
               </div>
             </article>
           ))}
         </div>
+
+        <div className="flex justify-center gap-2 pt-2">
+          {[...Array(totalPages)].map((_, i) => (
+            <button
+              key={i}
+              type="button"
+              onClick={() => paginate(i + 1)}
+              className={`w-10 h-10 rounded-full text-xs font-bold border transition cursor-pointer ${
+                currentPage === i + 1
+                  ? "bg-[#042F2E] text-white border-[#042F2E]"
+                  : "bg-white border-stone-200 text-stone-600 hover:border-stone-400"
+              }`}
+            >
+              {i + 1}
+            </button>
+          ))}
+        </div>
       </div>
 
-      {/* --- PAGINATION --- */}
-      <div className="mt-20 flex justify-center gap-3">
-        {[...Array(totalPages)].map((_, i) => (
-          <button
-            key={i}
-            onClick={() => paginate(i + 1)}
-            className={`w-12 h-12 rounded-2xl font-bold transition-all shadow-sm ${
-              currentPage === i + 1
-                ? "bg-[#0097a7] text-white shadow-[#0097a7]/40"
-                : "bg-white border border-slate-100 text-slate-400 hover:bg-[#0097a7]/10"
-            }`}
-          >
-            {i + 1}
-          </button>
-        ))}
-      </div>
+      {activeArticle && (
+        <div className="fixed inset-0 z-50 bg-stone-950/50 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bento-card w-full max-w-xl overflow-hidden">
+            <div className="relative h-52 bg-stone-100">
+              <img
+                src={activeArticle.image}
+                alt={activeArticle.title}
+                className="w-full h-full object-cover"
+              />
+              <button
+                type="button"
+                onClick={() => setActiveArticle(null)}
+                className="absolute top-4 right-4 p-2 rounded-full bg-white/95 text-stone-800 hover:bg-white cursor-pointer shadow"
+              >
+                <X size={16} />
+              </button>
+            </div>
+            <div className="p-6 sm:p-8 space-y-4">
+              <div className="flex items-center gap-3 font-mono text-[10px] font-bold uppercase text-[#0D5C57]">
+                <span>{activeArticle.category}</span>
+                <span>•</span>
+                <span>{activeArticle.date}</span>
+                <span>•</span>
+                <span>{activeArticle.readTime}</span>
+              </div>
+              <h2 className="font-display text-3xl font-semibold text-stone-950 leading-tight">
+                {activeArticle.title}
+              </h2>
+              <p className="text-sm text-stone-600 leading-relaxed">
+                {activeArticle.description}
+              </p>
+              <p className="text-xs text-stone-500 leading-relaxed rounded-2xl border border-stone-200 bg-stone-50 p-4">
+                Educational clinical note: Always correlate lab trends and imaging findings with a licensed specialist during a scheduled MEDIQ consultation.
+              </p>
+              <div className="flex justify-end">
+                <button
+                  type="button"
+                  onClick={() => setActiveArticle(null)}
+                  className="rounded-full bg-[#042F2E] px-6 py-2 text-xs font-semibold text-white cursor-pointer"
+                >
+                  Close
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </section>
   );
 };
