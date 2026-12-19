@@ -3,6 +3,7 @@ const router = express.Router();
 const authMiddleware = require("../middlewares/authMiddlewares");
 
 const {
+  getBookedSlots,
   createAppointment,
   cancelAppointment,
   completeAppointment,
@@ -10,6 +11,7 @@ const {
   getDoctorAppointments,
 } = require("../controllers/appointmentController");
 
+router.get("/booked-slots", getBookedSlots); // Public slot availability check
 router.post("/", authMiddleware("PATIENT"), createAppointment); // Book Appointment
 router.get("/patient", authMiddleware("PATIENT"), getMyAppointments); // Patient's Appointments
 router.patch(

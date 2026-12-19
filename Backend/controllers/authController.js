@@ -250,6 +250,7 @@ const loginUser = async (req, res) => {
 
     res.status(200).json({
       success: true,
+      token,
       user: {
         id: user._id,
         fullName: user.fullName,
@@ -295,10 +296,63 @@ const getUserProfile = async (req, res) => {
   }
 };
 
+/**
+ * @desc Bridge login/sync for MediLens AI authenticated Clerk users
+ */
+const medilensSyncPatient = async (req, res) => {
+  try {
+    const expectedKey =
+      process.env.MEDILENS_BRIDGE_SECRET || "medilens-mediq-sync-v1";
+    const providedKey = req.headers["x-bridge-key"] || req.body?.bridgeKey;
+    if (!providedKey || providedKey !== expectedKey) {
+      return res.status(403).json({ success: false, message: "Forbidden bridge request" });
+    }
+
+    const email = String(req.body?.email || "").trim().toLowerCase();
+    const fullName = String(req.body?.fullName || "").trim();
+    if (!email) {
+      return res.status(400).json({ success: false, message: "Patient email is required" });
+    }
+
+    let user = await User.findOne({ email });
+    if (!user) {
+      const crypto = require("crypto");
+      const randomSecret = crypto.randomBytes(24).toString("hex");
+      const hashedPassword = await hashPass(randomSecret);
+      user = await User.create({
+        fullName: fullName || email.split("@")[0],
+        email,
+        password: hashedPassword,
+        role: "PATIENT",
+        gender: "OTHER",
+      });
+    } else if (fullName && user.role === "PATIENT" && user.fullName !== fullName.toLowerCase()) {
+      user.fullName = fullName;
+      await user.save();
+    }
+
+    const token = generateToken(user);
+    return res.status(200).json({
+      success: true,
+      token,
+      user: {
+        id: user._id,
+        fullName: user.fullName,
+        email: user.email,
+        role: user.role,
+      },
+    });
+  } catch (err) {
+    console.error("MediLens Sync Patient Error:", err);
+    return res.status(500).json({ success: false, message: "Unable to sync patient" });
+  }
+};
+
 module.exports = {
   registerUser,
   loginUser,
   logoutUser,
   getUserProfile,
   verifyLicense,
+  medilensSyncPatient,
 };

@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useParams, useNavigate } from "react-router-dom";
+import axios from "axios";
 import { Ripples } from "ldrs/react";
 import "ldrs/react/Ripples.css";
 import { fetchDoctorById } from "../../features/specialization/specializationThunks";
@@ -46,6 +47,7 @@ const DoctorDetail = () => {
   const [selectedDayIndex, setSelectedDayIndex] = useState(0);
   const [selectedSlot, setSelectedSlot] = useState(null);
   const [bookingLoading, setBookingLoading] = useState(false);
+  const [bookedSlots, setBookedSlots] = useState([]);
 
   const nextWeek = () => setCurrentWeek((prev) => addDays(prev, 7));
   const prevWeek = () => setCurrentWeek((prev) => addDays(prev, -7));
@@ -66,13 +68,37 @@ const DoctorDetail = () => {
 
   const weekDays = [...Array(7)].map((_, i) => {
     const day = addDays(currentWeek, i);
+    const fullDate = format(day, "yyyy-MM-dd");
     return {
       dayName: format(day, "EEE"),
       date: format(day, "dd"),
-      fullDate: format(day, "yyyy-MM-dd"),
-      timeSlots: generateTimeSlots(day),
+      fullDate,
+      timeSlots: generateTimeSlots(day).filter((s) => !bookedSlots.includes(s)),
     };
   });
+
+  const activeFullDate = weekDays[selectedDayIndex]?.fullDate;
+
+  useEffect(() => {
+    if (!doctor?._id || !activeFullDate) return undefined;
+    let cancelled = false;
+    const apiBase = (import.meta.env.VITE_API_URL || "http://localhost:3000/api").replace(/\/+$/, "");
+    axios
+      .get(`${apiBase}/appointments/booked-slots`, {
+        params: { doctorId: doctor._id, date: activeFullDate },
+      })
+      .then((res) => {
+        if (!cancelled) {
+          setBookedSlots(Array.isArray(res.data?.bookedSlots) ? res.data.bookedSlots : []);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setBookedSlots([]);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [doctor?._id, activeFullDate]);
 
   const handleBook = async () => {
     if (!selectedSlot) return;
@@ -81,11 +107,12 @@ const DoctorDetail = () => {
       await dispatch(
         createAppointment({
           doctorId: doctor._id,
-          appointmentDate: weekDays[selectedDayIndex].fullDate,
+          appointmentDate: activeFullDate,
           appointmentTime: selectedSlot,
         }),
       ).unwrap();
       toast.success(`Success! Slot booked at ${selectedSlot}`);
+      setBookedSlots((prev) => [...prev, selectedSlot]);
       setSelectedSlot(null);
     } catch (err) {
       toast.error(err || "Booking failed");
@@ -295,10 +322,10 @@ const DoctorDetail = () => {
                 <Button
                   click={handleBook}
                   disabled={!selectedSlot || bookingLoading}
-                  className={`!py-5 !px-10 !rounded-2xl !text-sm !font-black uppercase tracking-widest transition-all ${
+                  className={`!py-4 !px-8 !rounded-full !text-xs !font-bold uppercase tracking-widest transition-all ${
                     selectedSlot
-                      ? "!bg-[#0097a7] hover:shadow-xl shadow-cyan-200"
-                      : "!bg-slate-200 !text-slate-400"
+                      ? "!bg-teal-950 !text-white hover:!bg-teal-900 shadow-lg"
+                      : "!bg-stone-200 !text-stone-400"
                   }`}
                   name={bookingLoading ? "Processing..." : "Confirm Booking"}
                 />

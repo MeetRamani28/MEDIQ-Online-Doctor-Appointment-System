@@ -2,6 +2,52 @@ const Appointment = require("../model/appointment-model");
 const User = require("../model/user-model");
 const AppointmentMedicalRecord = require("../model/appointment-medical-record-model");
 
+function _dayWindow(dateInput) {
+  const isoDay = String(dateInput || "").trim().slice(0, 10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(isoDay)) {
+    const d = new Date(dateInput);
+    const start = new Date(d);
+    start.setUTCHours(0, 0, 0, 0);
+    const end = new Date(d);
+    end.setUTCHours(23, 59, 59, 999);
+    return { start, end };
+  }
+  return {
+    start: new Date(`${isoDay}T00:00:00.000Z`),
+    end: new Date(`${isoDay}T23:59:59.999Z`),
+  };
+}
+
+const getBookedSlots = async (req, res) => {
+  try {
+    const { doctorId, date } = req.query;
+    if (!doctorId || !date) {
+      return res.status(400).json({
+        success: false,
+        message: "doctorId and date query parameters are required.",
+      });
+    }
+
+    const { start, end } = _dayWindow(date);
+    const activeAppointments = await Appointment.find({
+      doctor: doctorId,
+      appointmentDate: { $gte: start, $lte: end },
+      status: { $in: ["PENDING", "COMPLETED"] },
+    })
+      .select("appointmentTime")
+      .lean();
+
+    const bookedSlots = activeAppointments
+      .map((a) => String(a.appointmentTime || "").trim())
+      .filter(Boolean);
+
+    res.status(200).json({ success: true, bookedSlots });
+  } catch (error) {
+    console.error("Get Booked Slots Error:", error);
+    res.status(500).json({ success: false, message: "Server Error" });
+  }
+};
+
 const createAppointment = async (req, res) => {
   try {
     const { doctorId, appointmentDate, appointmentTime } = req.body;
@@ -24,10 +70,33 @@ const createAppointment = async (req, res) => {
         .json({ success: false, message: "Doctor Not Available!" });
     }
 
+    const { start, end } = _dayWindow(appointmentDate);
+    const existing = await Appointment.findOne({
+      doctor: doctorId,
+      appointmentDate: { $gte: start, $lte: end },
+      appointmentTime,
+    });
+
+    if (existing) {
+      if (existing.status !== "CANCELLED") {
+        return res.status(409).json({
+          success: false,
+          message: "This time slot is already booked. Please choose another available time.",
+        });
+      }
+      existing.user = req.user._id;
+      existing.status = "PENDING";
+      existing.medicalRecord = undefined;
+      await existing.save();
+      return res
+        .status(201)
+        .json({ success: true, message: "Appointment Booked", appointment: existing });
+    }
+
     const appointment = await Appointment.create({
       doctor: doctorId,
       user: req.user._id,
-      appointmentDate,
+      appointmentDate: start,
       appointmentTime,
       status: "PENDING",
     });
@@ -143,6 +212,7 @@ const getDoctorAppointments = async (req, res) => {
 };
 
 module.exports = {
+  getBookedSlots,
   createAppointment,
   cancelAppointment,
   completeAppointment,

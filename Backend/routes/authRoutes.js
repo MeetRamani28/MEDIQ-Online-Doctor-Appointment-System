@@ -9,6 +9,7 @@ const {
   logoutUser,
   getUserProfile,
   verifyLicense,
+  medilensSyncPatient,
 } = require("../controllers/authController");
 
 /**
@@ -42,6 +43,12 @@ router.post(
  * @access Public
  */
 router.post("/login", loginUser);
+
+/**
+ * @route POST /api/auth/medilens-connect
+ * @desc Sync/authenticate a MediLens patient into MEDIQ cleanly
+ */
+router.post("/medilens-connect", medilensSyncPatient);
 
 /**
  * @route POST /api/auth/logout

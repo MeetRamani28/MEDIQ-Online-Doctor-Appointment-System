@@ -93,18 +93,24 @@ const AdminAppointments = () => {
       />
 
       {/* Main Panel Command Header */}
-      <header className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-slate-100 pb-6">
+      <header className="clinical-card rounded-3xl p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-            Operational Appointment Stream
+          <span className="inline-flex items-center rounded-full bg-teal-50 border border-teal-200 px-3 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-teal-900">
+            Admin Schedule Feed
+          </span>
+          <h1 className="mt-2 text-2xl sm:text-3xl font-bold text-stone-950 tracking-tight">
+            Operational{" "}
+            <span className="editorial-serif font-normal italic text-teal-900">
+              Appointment Stream
+            </span>
           </h1>
-          <p className="text-sm text-slate-500 mt-1">
-            Audit patient-to-clinician tracking routes, state transitions, and
-            real-time intake files.
+          <p className="text-xs sm:text-sm text-stone-500 mt-1">
+            Audit patient-to-clinician tracking routes, state transitions, and real-time intake
+            files.
           </p>
         </div>
         {!appointmentsLoading && appointments.length > 0 && (
-          <span className="inline-flex self-start sm:self-auto items-center gap-1.5 px-3 py-1.5 text-xs font-bold bg-gradient-to-r from-cyan-600 to-teal-500 text-white rounded-xl shadow-xs">
+          <span className="inline-flex self-start sm:self-auto items-center gap-1.5 px-4 py-2 text-xs font-bold bg-teal-950 text-white rounded-full shadow-xs">
             {appointments.length} Total Logs Hosted
           </span>
         )}
@@ -167,10 +173,14 @@ const AdminAppointments = () => {
                     {/* Practitioner Cluster */}
                     <div className="flex items-center gap-2.5 max-w-[45%] text-right justify-end ml-auto">
                       <div className="truncate">
-                        <p className="text-xs font-bold text-slate-800 truncate">
-                          Dr. {appt.doctor?.fullName || "Unallocated"}
+                        <p className="text-xs font-bold text-stone-900 capitalize truncate">
+                          {appt.doctor?.fullName
+                            ? appt.doctor.fullName.toLowerCase().startsWith("dr")
+                              ? appt.doctor.fullName
+                              : `Dr. ${appt.doctor.fullName}`
+                            : "Unallocated"}
                         </p>
-                        <p className="text-[10px] text-slate-400 truncate">
+                        <p className="text-[10px] text-stone-400 truncate">
                           {appt.doctor?.email || "No provider link"}
                         </p>
                       </div>

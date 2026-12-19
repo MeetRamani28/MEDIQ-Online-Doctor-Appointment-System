@@ -48,7 +48,7 @@ const SPECIALIZATION_CATALOG = [
 const DUMMY_DOCTORS = [
   // Cardiology
   {
-    fullName: "Dr. Sarah Jenkins",
+    fullName: "Sarah Jenkins",
     email: "doctor@mediq.care",
     gender: "FEMALE",
     age: 38,
@@ -62,7 +62,7 @@ const DUMMY_DOCTORS = [
     maxAppointmentsPerDay: 15,
   },
   {
-    fullName: "Dr. Aarav Mehta",
+    fullName: "Aarav Mehta",
     email: "aarav.cardio@mediq.care",
     gender: "MALE",
     age: 44,
@@ -77,7 +77,7 @@ const DUMMY_DOCTORS = [
   },
   // Endocrinology
   {
-    fullName: "Dr. Priya Deshmukh",
+    fullName: "Priya Deshmukh",
     email: "priya.endo@mediq.care",
     gender: "FEMALE",
     age: 39,
@@ -91,7 +91,7 @@ const DUMMY_DOCTORS = [
     maxAppointmentsPerDay: 14,
   },
   {
-    fullName: "Dr. Rohan Kulkarni",
+    fullName: "Rohan Kulkarni",
     email: "rohan.endo@mediq.care",
     gender: "MALE",
     age: 46,
@@ -106,7 +106,7 @@ const DUMMY_DOCTORS = [
   },
   // Pulmonology
   {
-    fullName: "Dr. Ananya Nair",
+    fullName: "Ananya Nair",
     email: "ananya.pulmo@mediq.care",
     gender: "FEMALE",
     age: 41,
@@ -120,7 +120,7 @@ const DUMMY_DOCTORS = [
     maxAppointmentsPerDay: 14,
   },
   {
-    fullName: "Dr. Kabir Patel",
+    fullName: "Kabir Patel",
     email: "kabir.pulmo@mediq.care",
     gender: "MALE",
     age: 37,
@@ -135,7 +135,7 @@ const DUMMY_DOCTORS = [
   },
   // Neurology
   {
-    fullName: "Dr. Vikramaditya Rao",
+    fullName: "Vikramaditya Rao",
     email: "vikram.neuro@mediq.care",
     gender: "MALE",
     age: 49,
@@ -149,7 +149,7 @@ const DUMMY_DOCTORS = [
     maxAppointmentsPerDay: 10,
   },
   {
-    fullName: "Dr. Meera Iyer",
+    fullName: "Meera Iyer",
     email: "meera.neuro@mediq.care",
     gender: "FEMALE",
     age: 36,
@@ -164,7 +164,7 @@ const DUMMY_DOCTORS = [
   },
   // Nephrology
   {
-    fullName: "Dr. Siddharth Joshi",
+    fullName: "Siddharth Joshi",
     email: "siddharth.nephro@mediq.care",
     gender: "MALE",
     age: 43,
@@ -178,7 +178,7 @@ const DUMMY_DOCTORS = [
     maxAppointmentsPerDay: 12,
   },
   {
-    fullName: "Dr. Kavita Shah",
+    fullName: "Kavita Shah",
     email: "kavita.nephro@mediq.care",
     gender: "FEMALE",
     age: 40,
@@ -193,7 +193,7 @@ const DUMMY_DOCTORS = [
   },
   // Gastroenterology
   {
-    fullName: "Dr. Devansh Verma",
+    fullName: "Devansh Verma",
     email: "devansh.gastro@mediq.care",
     gender: "MALE",
     age: 42,
@@ -207,7 +207,7 @@ const DUMMY_DOCTORS = [
     maxAppointmentsPerDay: 14,
   },
   {
-    fullName: "Dr. Nisha Trivedi",
+    fullName: "Nisha Trivedi",
     email: "nisha.gastro@mediq.care",
     gender: "FEMALE",
     age: 38,
@@ -222,7 +222,7 @@ const DUMMY_DOCTORS = [
   },
   // Hematology
   {
-    fullName: "Dr. Arjun Sengupta",
+    fullName: "Arjun Sengupta",
     email: "arjun.hema@mediq.care",
     gender: "MALE",
     age: 45,
@@ -236,7 +236,7 @@ const DUMMY_DOCTORS = [
     maxAppointmentsPerDay: 12,
   },
   {
-    fullName: "Dr. Sneha Bansal",
+    fullName: "Sneha Bansal",
     email: "sneha.hema@mediq.care",
     gender: "FEMALE",
     age: 35,
@@ -251,7 +251,7 @@ const DUMMY_DOCTORS = [
   },
   // Orthopedics
   {
-    fullName: "Dr. Harshvardhan Gohil",
+    fullName: "Harshvardhan Gohil",
     email: "harsh.ortho@mediq.care",
     gender: "MALE",
     age: 44,
@@ -265,7 +265,7 @@ const DUMMY_DOCTORS = [
     maxAppointmentsPerDay: 14,
   },
   {
-    fullName: "Dr. Rituja Pawar",
+    fullName: "Rituja Pawar",
     email: "rituja.ortho@mediq.care",
     gender: "FEMALE",
     age: 37,
@@ -280,7 +280,7 @@ const DUMMY_DOCTORS = [
   },
   // Dermatology
   {
-    fullName: "Dr. Zoya Khan",
+    fullName: "Zoya Khan",
     email: "zoya.derm@mediq.care",
     gender: "FEMALE",
     age: 34,
@@ -294,7 +294,7 @@ const DUMMY_DOCTORS = [
     maxAppointmentsPerDay: 16,
   },
   {
-    fullName: "Dr. Manan Desai",
+    fullName: "Manan Desai",
     email: "manan.derm@mediq.care",
     gender: "MALE",
     age: 39,
@@ -309,7 +309,7 @@ const DUMMY_DOCTORS = [
   },
   // General Medicine
   {
-    fullName: "Dr. Neeraj Kapoor",
+    fullName: "Neeraj Kapoor",
     email: "neeraj.gp@mediq.care",
     gender: "MALE",
     age: 47,
@@ -323,7 +323,7 @@ const DUMMY_DOCTORS = [
     maxAppointmentsPerDay: 20,
   },
   {
-    fullName: "Dr. Aditi Chauhan",
+    fullName: "Aditi Chauhan",
     email: "aditi.gp@mediq.care",
     gender: "FEMALE",
     age: 36,
@@ -419,17 +419,23 @@ async function seedDemoUsers() {
           },
         });
         console.log(`[Demo Seed] Created doctor: ${doc.fullName} (${doc.specializationName})`);
-      } else if (
-        existing.role === "DOCTOR" &&
-        existing.doctorProfile &&
-        !existing.doctorProfile.specialization &&
-        specId
-      ) {
-        existing.doctorProfile.specialization = specId;
-        existing.doctorProfile.isVerified = true;
-        existing.doctorProfile.isActive = true;
-        await existing.save();
-        console.log(`[Demo Seed] Linked specialization ${doc.specializationName} to ${doc.email}`);
+      } else if (existing.role === "DOCTOR") {
+        let changed = false;
+        const cleanedName = (existing.fullName || "").replace(/^dr\.?\s*/i, "").trim();
+        if (cleanedName && cleanedName !== existing.fullName) {
+          existing.fullName = cleanedName;
+          changed = true;
+        }
+        if (existing.doctorProfile && !existing.doctorProfile.specialization && specId) {
+          existing.doctorProfile.specialization = specId;
+          existing.doctorProfile.isVerified = true;
+          existing.doctorProfile.isActive = true;
+          changed = true;
+        }
+        if (changed) {
+          await existing.save();
+          console.log(`[Demo Seed] Cleaned doctor record ${existing.email}`);
+        }
       }
     }
   } catch (err) {
